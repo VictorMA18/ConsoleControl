@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import ConfigurationScreen from '../../app/configuracion';
 import {
@@ -57,10 +57,17 @@ async function show() {
   );
 }
 
+// The configuration also reads whether there is a recovery code (PinSettings): let that answer
+// arrive inside act, or it lands after the test and React warns.
+async function findConfiguration() {
+  await find('guardar-configuracion');
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+}
+
 async function unlock() {
   await fireEvent.changeText(await find('pin'), '4821');
   await fireEvent.press(screen.getByTestId('entrar'));
-  await find('guardar-configuracion');
+  await findConfiguration();
 }
 
 beforeEach(() => {
@@ -96,7 +103,7 @@ describe('PIN of the configuration screen (HU-013)', () => {
     expect(createPin).toHaveBeenCalledWith('4821');
     expect(screen.queryByTestId('guardar-configuracion')).toBeNull();
     await fireEvent.press(screen.getByTestId('codigo-anotado'));
-    await find('guardar-configuracion');
+    await findConfiguration();
   });
 
   it('keeps the values hidden with a wrong PIN', async () => {
@@ -131,7 +138,7 @@ describe('PIN of the configuration screen (HU-013)', () => {
     expect(await find('codigo-recuperacion-nuevo')).toHaveTextContent('KMNP-QRST');
     expect(resetPinWithRecoveryCode).toHaveBeenLastCalledWith('abcd-efgh', '7777');
     await fireEvent.press(screen.getByTestId('codigo-anotado'));
-    await find('guardar-configuracion');
+    await findConfiguration();
   });
 
   it('does not reset the PIN when the new ones do not match', async () => {
