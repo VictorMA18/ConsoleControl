@@ -171,6 +171,17 @@ Catálogo de juegos (HU-016, migración 0011). `games` guarda `name`, `search_na
 
 Hechos ocurridos durante una sesión (HU-015, migración 0012): `session_id`, `type` (hoy solo `sustitucion_mando`), `old_controller_id`, `new_controller_id` y `occurred_at`. La sustitución de un mando no modifica la sesión.
 
+### 3.9. `settings`
+
+Reglas configurables (HU-013), una fila por clave. Una clave sin fila usa el valor inicial de `src/services/settings.ts`. Los precios no van aquí: siguen en `rates`.
+
+| Columna                                   | Tipo    | Nulo | Descripción                                                                                                        |
+| ----------------------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------ |
+| `id`                                      | TEXT    | No   | UUID. Clave primaria                                                                                               |
+| `key`                                     | TEXT    | No   | `credit_limit_cents`, `audit_threshold_cents`, `cleaning_threshold_hours` o `thermal_paste_threshold_hours`. Única |
+| `value`                                   | INTEGER | No   | Valor en céntimos o en horas, según la clave                                                                       |
+| `created_at`, `updated_at`, `sync_status` |         |      | Columnas de control (sección 4)                                                                                    |
+
 ## 4. Columnas de control
 
 Todas las tablas tienen las mismas tres columnas para el respaldo unidireccional con Supabase ([ADR 0008](../adr/0008-supabase-respaldo-unidireccional.md)).

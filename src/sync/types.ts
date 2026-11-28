@@ -15,6 +15,7 @@ export const SYNC_TABLES = [
   'games',
   'game_consoles',
   'session_events',
+  'settings',
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
