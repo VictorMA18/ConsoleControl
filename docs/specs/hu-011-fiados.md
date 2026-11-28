@@ -4,10 +4,10 @@
 
 **Como** administrador del ciber, **quiero** registrar y liquidar deudas de clientes identificados por nombre o apodo, **para** controlar los créditos otorgados sin perder el rastro del dinero.
 
-| Campo                     | Valor                               |
-| ------------------------- | ----------------------------------- |
-| Estimación                | 5 Story Points                      |
-| Casos de uso / requisitos | CU-005, RF-07, RN-07                |
+| Campo                     | Valor                                 |
+| ------------------------- | ------------------------------------- |
+| Estimación                | 5 Story Points                        |
+| Casos de uso / requisitos | CU-005, RF-07, RN-07                  |
 | Dependencias técnicas     | HU-006 (el fiado como método de pago) |
 
 ## Criterios de aceptación (Given-When-Then)

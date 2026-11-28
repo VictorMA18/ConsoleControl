@@ -342,3 +342,62 @@ drop policy if exists settings_update_own on public.settings;
 create policy settings_update_own on public.settings for update to authenticated
   using ((select auth.uid()) = owner_id)
   with check ((select auth.uid()) = owner_id);
+
+-- HU-011: clientes, fiados vinculados y abonos.
+create table if not exists public.customers (
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id uuid not null,
+  name text not null,
+  search_name text not null,
+  created_at bigint not null,
+  updated_at bigint not null,
+  primary key (owner_id, id)
+);
+alter table public.customers enable row level security;
+revoke all on public.customers from anon, authenticated;
+grant select, insert, update on public.customers to authenticated;
+drop policy if exists customers_select_own on public.customers;
+create policy customers_select_own on public.customers for select to authenticated
+  using ((select auth.uid()) = owner_id);
+drop policy if exists customers_insert_own on public.customers;
+create policy customers_insert_own on public.customers for insert to authenticated
+  with check ((select auth.uid()) = owner_id);
+drop policy if exists customers_update_own on public.customers;
+create policy customers_update_own on public.customers for update to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+
+alter table public.payments add column if not exists customer_id uuid;
+alter table public.payments drop constraint if exists payments_customer_fk;
+alter table public.payments add constraint payments_customer_fk
+  foreign key (owner_id, customer_id) references public.customers (owner_id, id);
+create index if not exists payments_owner_customer_id_idx on public.payments (owner_id, customer_id);
+
+create table if not exists public.customer_payments (
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id uuid not null,
+  customer_id uuid not null,
+  method text not null,
+  amount_cents integer not null,
+  shift_id uuid not null,
+  created_at bigint not null,
+  updated_at bigint not null,
+  primary key (owner_id, id),
+  foreign key (owner_id, customer_id) references public.customers (owner_id, id),
+  foreign key (owner_id, shift_id) references public.shifts (owner_id, id)
+);
+create index if not exists customer_payments_owner_customer_id_idx on public.customer_payments (owner_id, customer_id);
+create index if not exists customer_payments_owner_shift_id_idx on public.customer_payments (owner_id, shift_id);
+alter table public.customer_payments enable row level security;
+revoke all on public.customer_payments from anon, authenticated;
+grant select, insert, update on public.customer_payments to authenticated;
+drop policy if exists customer_payments_select_own on public.customer_payments;
+create policy customer_payments_select_own on public.customer_payments for select to authenticated
+  using ((select auth.uid()) = owner_id);
+drop policy if exists customer_payments_insert_own on public.customer_payments;
+create policy customer_payments_insert_own on public.customer_payments for insert to authenticated
+  with check ((select auth.uid()) = owner_id);
+drop policy if exists customer_payments_update_own on public.customer_payments;
+create policy customer_payments_update_own on public.customer_payments for update to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);

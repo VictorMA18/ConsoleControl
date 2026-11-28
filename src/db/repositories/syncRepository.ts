@@ -5,6 +5,8 @@ import { db } from '../client';
 import {
   consoles,
   controllers,
+  customerPayments,
+  customers,
   gameConsoles,
   games,
   maintenances,
@@ -28,7 +30,9 @@ const TABLES = {
   shifts,
   sessions,
   session_extensions: sessionExtensions,
+  customers,
   payments,
+  customer_payments: customerPayments,
   maintenances,
   games,
   game_consoles: gameConsoles,

@@ -5,18 +5,27 @@ import {
   getAuditPayments,
   getClosedShifts,
   getOpenShift,
+  getShiftCustomerPayments,
   getShiftPayments,
 } from '../db/repositories/shiftRepository';
-import type { Payment, Shift } from '../db/schema';
+import type { CustomerPayment, Payment, Shift } from '../db/schema';
 import { type Balance, calculateBalance } from './balance';
 import { getSettings } from './settingsService';
 
-// Turno actual con sus cobros, para mostrar la caja del día y calcular el balance en pantalla.
-export type ShiftOverview = { shift: Shift | null; payments: Payment[] };
+// Turno actual con sus cobros y abonos, para mostrar la caja del día y calcular el balance.
+export type ShiftOverview = {
+  shift: Shift | null;
+  payments: Payment[];
+  customerPayments: CustomerPayment[];
+};
 
 export async function getShiftOverview(): Promise<ShiftOverview> {
   const shift = (await getOpenShift()) ?? null;
-  return { shift, payments: shift ? await getShiftPayments(shift.id) : [] };
+  return {
+    shift,
+    payments: shift ? await getShiftPayments(shift.id) : [],
+    customerPayments: shift ? await getShiftCustomerPayments(shift.id) : [],
+  };
 }
 
 export async function listClosedShifts(): Promise<Shift[]> {
@@ -44,8 +53,9 @@ export async function closeCurrentShift(
   }
 
   const { auditThresholdCents } = await getSettings();
+  // HU-011: los abonos de deudas son ingresos del turno por su método.
   const balance = calculateBalance(
-    await getShiftPayments(shift.id),
+    [...(await getShiftPayments(shift.id)), ...(await getShiftCustomerPayments(shift.id))],
     countedCashCents,
     auditThresholdCents,
   );
