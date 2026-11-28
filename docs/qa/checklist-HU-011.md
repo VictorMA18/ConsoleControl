@@ -2,12 +2,12 @@
 
 Lo ejecuta VN en el celular, una sola vez, al final del sprint.
 
-- [ ] Cobrar una sesión con fiado a "Juan" crea su deuda.
-- [ ] El saldo de Juan se ve en la lista de clientes.
-- [ ] Un abono parcial actualiza el saldo de inmediato.
-- [ ] Un abono total lo deja en cero.
-- [ ] El abono en efectivo aparece en el arqueo del día.
-- [ ] Un cliente que supera el límite no puede recibir otro fiado.
+- [x] Cobrar una sesión con fiado a "Juan" crea su deuda.
+- [x] El saldo de Juan se ve en la lista de clientes.
+- [x] Un abono parcial actualiza el saldo de inmediato.
+- [x] Un abono total lo deja en cero.
+- [x] El abono en efectivo aparece en el arqueo del día.
+- [x] Un cliente que supera el límite no puede recibir otro fiado.
 
 ## Antes de empezar
 
