@@ -11,8 +11,8 @@ Lo ejecuta VN en el celular, una sola vez, al final del sprint.
 
 Añadidos después de la aprobación (pedido de VN, 28/11/2026):
 
-- [ ] «Total del turno» no incluye el fiado, que se muestra aparte como por cobrar.
-- [ ] Al tocar un turno cerrado se ve su resumen, arqueo, cobros y abonos.
+- [x] «Total del turno» no incluye el fiado, que se muestra aparte como por cobrar.
+- [x] Al tocar un turno cerrado se ve su resumen, arqueo, cobros y abonos.
 
 ## Antes de empezar
 
