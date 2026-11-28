@@ -48,3 +48,6 @@ yarn-error.*
 # Skills de agentes: se restauran desde skills-lock.json (npx skills experimental_install)
 .claude/skills/
 .agents/skills/
+
+# CodeGraph (índice local)
+.codegraph/
