@@ -85,6 +85,13 @@
       "when": 1795831279862,
       "tag": "0011_games",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795839319987,
+      "tag": "0012_session_events",
+      "breakpoints": true
     }
   ]
 }

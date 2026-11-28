@@ -46,3 +46,7 @@ export const MAX_CONTROLLERS = 6;
 // Intervenciones de mantenimiento preventivo de una consola (HU-014).
 export const MAINTENANCE_KINDS = ['limpieza', 'pasta_termica'] as const;
 export type MaintenanceKind = (typeof MAINTENANCE_KINDS)[number];
+
+// Hechos que se registran durante una sesión (HU-015).
+export const SESSION_EVENT_TYPES = ['sustitucion_mando'] as const;
+export type SessionEventType = (typeof SESSION_EVENT_TYPES)[number];

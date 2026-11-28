@@ -7,5 +7,6 @@ export * from './maintenances';
 export * from './payments';
 export * from './rates';
 export * from './shifts';
+export * from './sessionEvents';
 export * from './sessionExtensions';
 export * from './sessions';
