@@ -10,6 +10,7 @@ import {
   maintenances,
   payments,
   rates,
+  sessionEvents,
   sessionExtensions,
   sessions,
   shifts,
@@ -30,6 +31,7 @@ const TABLES = {
   maintenances,
   games,
   game_consoles: gameConsoles,
+  session_events: sessionEvents,
 } as const;
 
 // Todas las tablas comparten las columnas de control; para las consultas basta con esa forma.

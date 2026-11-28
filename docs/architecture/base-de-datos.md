@@ -167,6 +167,10 @@ Turno de caja (HU-007). Se abre con el primer cobro y se cierra con el arqueo; c
 
 Catálogo de juegos (HU-016, migración 0011). `games` guarda `name`, `search_name` (nombre normalizado, único entre los no quitados) y `removed_at`: quitar un juego no borra filas, porque el respaldo no borra. `game_consoles` une cada juego (`game_id`) con las consolas del inventario que lo tienen (`console_id`). La semilla carga juegos **de ejemplo, para reemplazar por el catálogo real**.
 
+### 3.8. `session_events`
+
+Hechos ocurridos durante una sesión (HU-015, migración 0012): `session_id`, `type` (hoy solo `sustitucion_mando`), `old_controller_id`, `new_controller_id` y `occurred_at`. La sustitución de un mando no modifica la sesión.
+
 ## 4. Columnas de control
 
 Todas las tablas tienen las mismas tres columnas para el respaldo unidireccional con Supabase ([ADR 0008](../adr/0008-supabase-respaldo-unidireccional.md)).

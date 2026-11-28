@@ -287,3 +287,35 @@ drop policy if exists game_consoles_update_own on public.game_consoles;
 create policy game_consoles_update_own on public.game_consoles for update to authenticated
   using ((select auth.uid()) = owner_id)
   with check ((select auth.uid()) = owner_id);
+
+create table if not exists public.session_events (
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id uuid not null,
+  session_id uuid not null,
+  type text not null,
+  old_controller_id uuid not null,
+  new_controller_id uuid not null,
+  occurred_at bigint not null,
+  created_at bigint not null,
+  updated_at bigint not null,
+  primary key (owner_id, id),
+  foreign key (owner_id, session_id) references public.sessions (owner_id, id),
+  foreign key (owner_id, old_controller_id) references public.controllers (owner_id, id),
+  foreign key (owner_id, new_controller_id) references public.controllers (owner_id, id)
+);
+create index if not exists session_events_owner_session_id_idx on public.session_events (owner_id, session_id);
+create index if not exists session_events_owner_old_controller_id_idx on public.session_events (owner_id, old_controller_id);
+create index if not exists session_events_owner_new_controller_id_idx on public.session_events (owner_id, new_controller_id);
+alter table public.session_events enable row level security;
+revoke all on public.session_events from anon, authenticated;
+grant select, insert, update on public.session_events to authenticated;
+drop policy if exists session_events_select_own on public.session_events;
+create policy session_events_select_own on public.session_events for select to authenticated
+  using ((select auth.uid()) = owner_id);
+drop policy if exists session_events_insert_own on public.session_events;
+create policy session_events_insert_own on public.session_events for insert to authenticated
+  with check ((select auth.uid()) = owner_id);
+drop policy if exists session_events_update_own on public.session_events;
+create policy session_events_update_own on public.session_events for update to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
