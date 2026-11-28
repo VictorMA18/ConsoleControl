@@ -1,5 +1,5 @@
 -- Esquema espejo de SQLite para el respaldo en Supabase (HU-008, ADR 0008 y ADR 0016).
--- Generado a partir de src/db/migrations/meta/0008_snapshot.json: mismas tablas y columnas que el
+-- Generado a partir de src/db/migrations/meta/0011_snapshot.json: mismas tablas y columnas que el
 -- dispositivo, salvo sync_status, que solo tiene sentido en el teléfono.
 --
 -- Seguridad (ADR 0016): cada instalación inicia sesión anónima en Supabase Auth. Cada fila guarda
@@ -234,5 +234,56 @@ create policy maintenances_insert_own on public.maintenances for insert to authe
   with check ((select auth.uid()) = owner_id);
 drop policy if exists maintenances_update_own on public.maintenances;
 create policy maintenances_update_own on public.maintenances for update to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+
+create table if not exists public.games (
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id uuid not null,
+  name text not null,
+  search_name text not null,
+  removed_at bigint,
+  created_at bigint not null,
+  updated_at bigint not null,
+  primary key (owner_id, id)
+);
+alter table public.games enable row level security;
+revoke all on public.games from anon, authenticated;
+grant select, insert, update on public.games to authenticated;
+drop policy if exists games_select_own on public.games;
+create policy games_select_own on public.games for select to authenticated
+  using ((select auth.uid()) = owner_id);
+drop policy if exists games_insert_own on public.games;
+create policy games_insert_own on public.games for insert to authenticated
+  with check ((select auth.uid()) = owner_id);
+drop policy if exists games_update_own on public.games;
+create policy games_update_own on public.games for update to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+
+create table if not exists public.game_consoles (
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id uuid not null,
+  game_id uuid not null,
+  console_id uuid not null,
+  created_at bigint not null,
+  updated_at bigint not null,
+  primary key (owner_id, id),
+  foreign key (owner_id, game_id) references public.games (owner_id, id),
+  foreign key (owner_id, console_id) references public.consoles (owner_id, id)
+);
+create index if not exists game_consoles_owner_game_id_idx on public.game_consoles (owner_id, game_id);
+create index if not exists game_consoles_owner_console_id_idx on public.game_consoles (owner_id, console_id);
+alter table public.game_consoles enable row level security;
+revoke all on public.game_consoles from anon, authenticated;
+grant select, insert, update on public.game_consoles to authenticated;
+drop policy if exists game_consoles_select_own on public.game_consoles;
+create policy game_consoles_select_own on public.game_consoles for select to authenticated
+  using ((select auth.uid()) = owner_id);
+drop policy if exists game_consoles_insert_own on public.game_consoles;
+create policy game_consoles_insert_own on public.game_consoles for insert to authenticated
+  with check ((select auth.uid()) = owner_id);
+drop policy if exists game_consoles_update_own on public.game_consoles;
+create policy game_consoles_update_own on public.game_consoles for update to authenticated
   using ((select auth.uid()) = owner_id)
   with check ((select auth.uid()) = owner_id);

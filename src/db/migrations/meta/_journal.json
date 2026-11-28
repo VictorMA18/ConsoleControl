@@ -78,6 +78,13 @@
       "when": 1795140569836,
       "tag": "0010_extension_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795831279862,
+      "tag": "0011_games",
+      "breakpoints": true
     }
   ]
 }
