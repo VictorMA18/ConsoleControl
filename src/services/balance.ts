@@ -15,6 +15,7 @@ export type Balance = {
   // Yape y Plin juntos.
   digitalCents: number;
   creditCents: number;
+  // Lo que entró: efectivo y digital. El fiado no es dinero todavía; su abono sí (HU-011).
   totalCents: number;
   countedCashCents: number;
   // Contado menos esperado.
@@ -40,7 +41,7 @@ export function calculateBalance(
     cashCents,
     digitalCents,
     creditCents,
-    totalCents: cashCents + digitalCents + creditCents,
+    totalCents: cashCents + digitalCents,
     countedCashCents,
     differenceCents,
     status: differenceCents === 0 ? 'conforme' : differenceCents < 0 ? 'faltante' : 'sobrante',

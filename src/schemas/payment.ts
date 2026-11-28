@@ -23,6 +23,10 @@ export function paymentLinesSchemaFor(totalCents: number) {
       if (new Set(methods).size !== methods.length) {
         ctx.addIssue({ code: 'custom', message: 'Un método de pago no puede repetirse' });
       }
+      // HU-011: sin cliente no habría a quién cobrar la deuda.
+      if (lines.some((line) => line.method === 'fiado' && !line.customerName)) {
+        ctx.addIssue({ code: 'custom', message: 'Escribe el cliente del fiado' });
+      }
       const sum = lines.reduce((total, line) => total + line.amountCents, 0);
       if (sum < totalCents) {
         ctx.addIssue({ code: 'custom', message: `Faltan ${formatMoney(totalCents - sum)}` });

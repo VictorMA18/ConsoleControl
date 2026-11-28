@@ -35,9 +35,13 @@ export type SessionStatus = (typeof SESSION_STATUSES)[number];
 export const CONTROLLER_STATUSES = ['operativo', 'en_uso', 'mantenimiento', 'averiado'] as const;
 export type ControllerStatus = (typeof CONTROLLER_STATUSES)[number];
 
-// Cómo se pagó (HU-006). 'fiado' solo se registra como método; su gestión es HU-011.
+// Cómo se pagó (HU-006). 'fiado' deja una deuda del cliente (HU-011).
 export const PAYMENT_METHODS = ['efectivo', 'yape', 'plin', 'fiado'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+// Con qué se puede abonar una deuda (HU-011): dinero que entra, no otro fiado.
+export const DEBT_PAYMENT_METHODS = ['efectivo', 'yape', 'plin'] as const;
+export type DebtPaymentMethod = (typeof DEBT_PAYMENT_METHODS)[number];
 
 // Turno de caja (HU-007): abierto hasta que el propietario cierra y concilia la caja (RN-05).
 export const SHIFT_STATUSES = ['abierto', 'cerrado'] as const;

@@ -15,6 +15,7 @@ import { parseTendered } from '../services/change';
 import { PAYMENT_METHOD_LABELS } from '../utils/paymentLabels';
 import { ChangeCalculator } from './ChangeCalculator';
 import { ChoiceButton } from './ChoiceButton';
+import { CreditCustomerPicker } from './CreditCustomerPicker';
 import { Section } from './Section';
 import { Button } from './ui/button';
 import { Icon } from './ui/icon';
@@ -49,8 +50,11 @@ export function PaymentForm({ totalCents, isPending, error, onSubmit }: Props) {
     ...(method === 'fiado' && customerName.trim() ? { customerName: customerName.trim() } : {}),
   }));
   const check = paymentLinesSchemaFor(totalCents).safeParse(lines);
+  const missingName = selected.includes('fiado') && !customerName.trim();
   const problem =
-    selected.length > 1 && !check.success ? (check.error.issues[0]?.message ?? null) : null;
+    (selected.length > 1 || missingName) && !check.success
+      ? (check.error.issues[0]?.message ?? null)
+      : null;
   const cashCents = lines.find((line) => line.method === 'efectivo')?.amountCents ?? 0;
 
   function toggle(method: PaymentMethod) {
@@ -128,16 +132,11 @@ export function PaymentForm({ totalCents, isPending, error, onSubmit }: Props) {
       ) : null}
 
       {selected.includes('fiado') ? (
-        <Section title="Cliente (opcional)">
-          <Input
-            testID="nombre-fiado"
-            accessibilityLabel="Nombre o apodo del cliente"
-            value={customerName}
-            onChangeText={setCustomerName}
-            placeholder="Nombre o apodo"
-            maxLength={60}
-          />
-        </Section>
+        <CreditCustomerPicker
+          value={customerName}
+          amountCents={lines.find((line) => line.method === 'fiado')?.amountCents ?? 0}
+          onChange={setCustomerName}
+        />
       ) : null}
 
       {cashCents > 0 ? <ChangeCalculator cashCents={cashCents} /> : null}

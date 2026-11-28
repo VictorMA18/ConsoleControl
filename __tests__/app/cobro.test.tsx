@@ -17,6 +17,12 @@ jest.mock('../../src/services/sessionService', () => ({
   extendSession: jest.fn(),
 }));
 jest.mock('../../src/services/paymentService', () => ({ registerPayment: jest.fn() }));
+jest.mock('../../src/services/customerService', () => ({ listCustomers: jest.fn(async () => []) }));
+jest.mock('../../src/services/settingsService', () => ({
+  getSettings: jest.fn(
+    async () => jest.requireActual('../../src/services/settings').DEFAULT_SETTINGS,
+  ),
+}));
 jest.mock('../../src/services/consoleService', () => ({ listConsoles: jest.fn() }));
 jest.mock('../../src/services/healthService', () => ({ listEquipment: jest.fn() }));
 jest.mock('../../src/services/shiftService', () => ({ getShiftSummary: jest.fn() }));

@@ -9,9 +9,10 @@ import {
   payments,
   type Session,
   sessions,
-  shifts,
 } from '../schema';
+import { ensureOpenShift } from '../shift';
 import { addUsageMinutes } from '../usage';
+import { findOrCreateCustomer } from './customerRepository';
 
 export class SessionNotPayableError extends Error {
   constructor() {
@@ -46,19 +47,7 @@ export async function registerPayments(
     }
 
     // Si no hay turno abierto, el primer cobro abre uno (por confirmar con VN).
-    const shift =
-      tx.select().from(shifts).where(eq(shifts.status, 'abierto')).get() ??
-      tx
-        .insert(shifts)
-        .values({
-          id: randomUUID(),
-          openedAt: now,
-          status: 'abierto',
-          createdAt: now,
-          updatedAt: now,
-        })
-        .returning()
-        .get();
+    const shift = ensureOpenShift(tx, now);
 
     tx.insert(payments)
       .values(
@@ -68,6 +57,11 @@ export async function registerPayments(
           method: line.method,
           amountCents: line.amountCents,
           customerName: line.customerName ?? null,
+          // HU-011: el fiado queda como deuda del cliente.
+          customerId:
+            line.method === 'fiado' && line.customerName
+              ? findOrCreateCustomer(tx, line.customerName, now).id
+              : null,
           shiftId: shift.id,
           createdAt: now,
           updatedAt: now,

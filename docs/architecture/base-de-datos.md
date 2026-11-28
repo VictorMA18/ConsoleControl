@@ -182,6 +182,10 @@ Reglas configurables (HU-013), una fila por clave. Una clave sin fila usa el val
 | `value`                                   | INTEGER | No   | Valor en céntimos o en horas, según la clave                                                                       |
 | `created_at`, `updated_at`, `sync_status` |         |      | Columnas de control (sección 4)                                                                                    |
 
+### 3.10. `customers` y `customer_payments`
+
+Cuentas por cobrar (HU-011, migración 0015). `customers` guarda `name` y `search_name` (nombre normalizado, único: no distingue mayúsculas ni tildes). `customer_payments` son los abonos: `customer_id`, `method` (`efectivo`, `yape` o `plin`), `amount_cents` y `shift_id` (turno abierto en que entraron). `payments.customer_id` vincula cada cobro `fiado` con su cliente; al abrir la app se vinculan los anteriores que tenían nombre. El saldo no se guarda: es lo fiado menos lo abonado.
+
 ## 4. Columnas de control
 
 Todas las tablas tienen las mismas tres columnas para el respaldo unidireccional con Supabase ([ADR 0008](../adr/0008-supabase-respaldo-unidireccional.md)).
