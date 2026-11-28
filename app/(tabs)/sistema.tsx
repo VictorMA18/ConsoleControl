@@ -1,4 +1,11 @@
-import { ChevronRight, Database, Info, Timer, type LucideIcon } from 'lucide-react-native';
+import {
+  ChevronRight,
+  Database,
+  Info,
+  SlidersHorizontal,
+  Timer,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { type Href, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
@@ -17,6 +24,15 @@ export default function SystemScreen() {
     <View className="flex-1 bg-background">
       <ScreenHeader title="Sistema" subtitle="Ajustes de la app" />
       <ScrollView contentContainerClassName="gap-4 p-4 pb-8">
+        <Section title="Negocio">
+          <ToolButton
+            href="/configuracion"
+            icon={SlidersHorizontal}
+            title="Configuración de Tarifas y Reglas"
+            hint="Precios, crédito y avisos. Pide PIN"
+          />
+        </Section>
+
         <Section title="Apariencia">
           <ThemeToggle />
           <Text className="text-sm text-muted-foreground">

@@ -1,4 +1,6 @@
+import { getRates } from '../db/repositories/rateRepository';
 import { getSettingEntries, saveSettingsAndRates } from '../db/repositories/settingsRepository';
+import type { Rate } from '../db/schema';
 import { configurationSchema } from '../schemas/settings';
 import { DEFAULT_SETTINGS, SETTING_KEY_BY_FIELD, type Settings } from './settings';
 
@@ -12,6 +14,11 @@ export async function getSettings(): Promise<Settings> {
     current[field] = saved.get(SETTING_KEY_BY_FIELD[field]) ?? current[field];
   }
   return current;
+}
+
+// Tarifario completo, para editar los precios (HU-013).
+export async function listRates(): Promise<Rate[]> {
+  return getRates();
 }
 
 export type SaveConfigurationResult =

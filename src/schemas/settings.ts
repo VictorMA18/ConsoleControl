@@ -29,3 +29,31 @@ export const configurationSchema = z.object({
 });
 
 export type ConfigurationInput = z.infer<typeof configurationSchema>;
+
+// El mismo esquema para el formulario: lo escrito (soles u horas) pasa a céntimos o enteros. Un
+// texto que no es un número queda como NaN y se rechaza con el mensaje del campo.
+const soles = z
+  .string()
+  .transform((text) =>
+    /^-?\d+([.,]\d{1,2})?$/.test(text.trim())
+      ? Math.round(Number(text.trim().replace(',', '.')) * 100)
+      : Number.NaN,
+  );
+const hours = z.string().transform((text) => (text.trim() === '' ? Number.NaN : Number(text)));
+
+export const configurationFormSchema = z.object({
+  settings: z.object({
+    creditLimitCents: soles.pipe(notNegative),
+    auditThresholdCents: soles.pipe(notNegative),
+    cleaningThresholdHours: hours.pipe(positive),
+    thermalPasteThresholdHours: hours.pipe(positive),
+  }),
+  rates: z.array(
+    ratePriceSchema.extend({
+      priceCents: soles.pipe(positive),
+      extraControllerCents: soles.pipe(notNegative),
+    }),
+  ),
+});
+
+export type ConfigurationFormValues = z.input<typeof configurationFormSchema>;
