@@ -77,8 +77,12 @@ export default function SessionDialogScreen() {
     return null;
   }
 
+  // Al iniciar la sesión las consolas se vuelven a leer antes de cerrar el diálogo: la propia
+  // consola ya figura en juego y no hay que avisar de que está ocupada.
+  const starting = startSession.isPending || startSession.data?.ok === true;
+
   // Escenario 3: una consola en juego, en mantenimiento o averiada no admite otra sesión (RN-06).
-  if (console.status !== 'disponible') {
+  if (console.status !== 'disponible' && !starting) {
     const reason =
       console.status === 'en_juego'
         ? 'está en juego'

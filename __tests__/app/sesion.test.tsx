@@ -92,6 +92,21 @@ describe('diálogo de sesión (T08)', () => {
     });
   });
 
+  it('does not flash "Consola ocupada" while closing after starting the session', async () => {
+    jest
+      .mocked(listConsoles)
+      .mockResolvedValueOnce([consoleRow({}), ps4])
+      .mockResolvedValue([consoleRow({ status: 'en_juego' }), ps4]);
+    jest.mocked(startSession).mockResolvedValue({ ok: true, session: {} as Session });
+    await renderDialog();
+
+    await fireEvent.press(await screen.findByTestId('iniciar-sesion'));
+
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    expect(jest.mocked(listConsoles).mock.calls.length).toBeGreaterThan(1);
+    expect(screen.queryByText('Consola ocupada')).toBeNull();
+  });
+
   it('envía los mandos y la modalidad elegidos', async () => {
     jest.mocked(startSession).mockResolvedValue({ ok: true, session: {} as Session });
     await renderDialog();
