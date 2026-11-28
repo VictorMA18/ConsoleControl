@@ -180,7 +180,8 @@ describe('total estimado (T14)', () => {
     await renderDialog();
 
     // El desglose también muestra S/ 10.00 en la línea de la consola: se lee el total por su testID.
-    expect(await screen.findByTestId('total-estimado')).toHaveTextContent('S/ 10.00');
+    // El total aparece como «—» hasta que cargan las tarifas: se espera el monto.
+    await waitFor(() => expect(screen.getByTestId('total-estimado')).toHaveTextContent('S/ 10.00'));
 
     await fireEvent.press(screen.getByTestId('mandos-6'));
     // 10.00 + 1.00 × 2 + 0.70 × 3 (30 % menos desde el 4.º mando en PS5).

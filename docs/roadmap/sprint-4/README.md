@@ -24,7 +24,6 @@ Correcciones del sprint: instalación limpia (#58), diálogo de confirmación (#
 
 ## Pendiente para la Fase 4
 
-- La prueba «total estimado (T14)» falla a ratos en la corrida completa.
 - HU-017 (promociones) quedó fuera: «Won't Have».
 
 ## Ideas sin planificar
