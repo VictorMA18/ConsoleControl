@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import CashScreen from '../../app/(tabs)/caja';
 
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('../../src/services/shiftService', () => ({
   getShiftOverview: jest.fn(async () => ({
     shift: { id: 'shift', openedAt: 1_760_000_000_000 },

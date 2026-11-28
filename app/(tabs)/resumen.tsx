@@ -28,7 +28,10 @@ export default function SummaryScreen() {
   const { data: equipment } = useEquipment();
   const maintenanceDue = useMaintenanceStatus().filter((m) => m.due).length;
 
-  const balance = calculateBalance(overview?.payments ?? [], 0);
+  const balance = calculateBalance(
+    [...(overview?.payments ?? []), ...(overview?.customerPayments ?? [])],
+    0,
+  );
   const sessionCount = new Set((overview?.payments ?? []).map((p) => p.sessionId)).size;
   const lights = (equipment ?? []).flatMap((c) => [
     consoleLight(c.status),

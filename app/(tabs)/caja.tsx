@@ -6,9 +6,11 @@ import {
   Lock,
   NotebookPen,
   Smartphone,
+  Users,
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -21,6 +23,7 @@ import { Button } from '../../src/components/ui/button';
 import { Icon } from '../../src/components/ui/icon';
 import { Input } from '../../src/components/ui/input';
 import { Text } from '../../src/components/ui/text';
+import { usePressOnce } from '../../src/hooks/usePressOnce';
 import { useSettings } from '../../src/hooks/useSettings';
 import { useClosedShifts, useCloseShift, useShiftOverview } from '../../src/hooks/useShift';
 import { auditEntries, calculateBalance } from '../../src/services/balance';
@@ -107,6 +110,8 @@ function formatDateTime(timestamp: number): string {
 // contado y el balance. "Cerrar Turno y Conciliar Caja" deja los registros del turno en solo
 // lectura (RN-05).
 export default function CashScreen() {
+  const router = useRouter();
+  const once = usePressOnce();
   const { data: overview, isPending } = useShiftOverview();
   const { data: closedShifts } = useClosedShifts();
   const { data: settings = DEFAULT_SETTINGS } = useSettings();
@@ -122,7 +127,12 @@ export default function CashScreen() {
   const payments = overview?.payments ?? [];
   const hasShift = overview?.shift != null;
   const typed = counted.trim() !== '';
-  const balance = calculateBalance(payments, parseTendered(counted), settings.auditThresholdCents);
+  // HU-011: los abonos de deudas son ingresos del turno por su método.
+  const balance = calculateBalance(
+    [...payments, ...(overview?.customerPayments ?? [])],
+    parseTendered(counted),
+    settings.auditThresholdCents,
+  );
   const audit = typed && balance.needsAudit ? auditEntries(payments) : [];
   const look = BALANCE_LOOK[balance.status];
   const sessionCount = new Set(payments.map((payment) => payment.sessionId)).size;
@@ -278,6 +288,16 @@ export default function CashScreen() {
             ))}
           </Section>
         ) : null}
+
+        <Button
+          testID="ver-fiados"
+          variant="outline"
+          onPress={once(() => router.push('/clientes'))}
+          className="h-14 rounded-2xl"
+        >
+          <Icon as={Users} size={20} />
+          <Text className="text-lg font-bold">Fiados</Text>
+        </Button>
 
         <Section
           title="Turnos cerrados"
