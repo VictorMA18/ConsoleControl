@@ -19,4 +19,10 @@ describe('searchGames (HU-016)', () => {
   it('devuelve una lista vacía cuando no hay coincidencias', () => {
     expect(searchGames('zelda', games)).toEqual([]);
   });
+
+  it('no devuelve todo el catálogo cuando la búsqueda está vacía', () => {
+    const many = Array.from({ length: 25 }, (_, i) => ({ name: `Juego ${i}` }));
+
+    expect(searchGames('   ', many)).toHaveLength(20);
+  });
 });

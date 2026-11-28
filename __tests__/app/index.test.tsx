@@ -95,6 +95,14 @@ describe('muro de consolas (T07)', () => {
     expect(screen.getByText('PS5 #1')).toBeTruthy();
   });
 
+  it('el botón de la cabecera abre el catálogo de juegos (HU-016)', async () => {
+    await renderWall();
+
+    await fireEvent.press(screen.getByTestId('abrir-catalogo'));
+
+    expect(mockPush).toHaveBeenCalledWith('/catalogo');
+  });
+
   it('al tocar una consola abre su diálogo de sesión', async () => {
     await renderWall();
 
