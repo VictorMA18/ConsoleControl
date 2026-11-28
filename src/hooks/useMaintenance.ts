@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MaintenanceKind } from '../db/schema/enums';
 import { getMaintenanceStatus, type MaintenanceStatus } from '../services/maintenanceAlerts';
 import { listMaintenances, registerMaintenance } from '../services/maintenanceService';
+import { maintenanceThresholds } from '../services/settings';
 import { useEquipment } from './useEquipment';
+import { useSettings } from './useSettings';
 
 export const maintenancesQueryKey = ['maintenances'] as const;
 
@@ -16,10 +18,11 @@ export function useMaintenances() {
 export function useMaintenanceStatus(): MaintenanceStatus[] {
   const { data: equipment } = useEquipment();
   const { data: records } = useMaintenances();
-  if (!equipment || !records) {
+  const { data: settings } = useSettings();
+  if (!equipment || !records || !settings) {
     return [];
   }
-  return getMaintenanceStatus(equipment, records);
+  return getMaintenanceStatus(equipment, records, maintenanceThresholds(settings));
 }
 
 export function useRegisterMaintenance() {

@@ -52,4 +52,8 @@ describe('datos iniciales', () => {
       expect(rate.extraControllerCents).toBeGreaterThanOrEqual(0);
     });
   });
+
+  it('cobra S/ 1.00 por mando extra en todas las consolas (HU-013, L27)', () => {
+    expect(new Set(seedRates.map((rate) => rate.extraControllerCents))).toEqual(new Set([100]));
+  });
 });

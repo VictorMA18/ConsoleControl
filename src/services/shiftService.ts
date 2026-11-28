@@ -9,6 +9,7 @@ import {
 } from '../db/repositories/shiftRepository';
 import type { Payment, Shift } from '../db/schema';
 import { type Balance, calculateBalance } from './balance';
+import { getSettings } from './settingsService';
 
 // Turno actual con sus cobros, para mostrar la caja del día y calcular el balance en pantalla.
 export type ShiftOverview = { shift: Shift | null; payments: Payment[] };
@@ -42,7 +43,12 @@ export async function closeCurrentShift(
     return { ok: false, reason: 'sin_turno_abierto', message: 'No hay un turno abierto' };
   }
 
-  const balance = calculateBalance(await getShiftPayments(shift.id), countedCashCents);
+  const { auditThresholdCents } = await getSettings();
+  const balance = calculateBalance(
+    await getShiftPayments(shift.id),
+    countedCashCents,
+    auditThresholdCents,
+  );
   const closed = await closeShift(
     shift.id,
     {

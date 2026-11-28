@@ -41,6 +41,11 @@ describe('calculateBalance (HU-007)', () => {
     expect(calculateBalance(PAYMENTS, 1000).needsAudit).toBe(true);
   });
 
+  it('usa el umbral configurado en lugar de S/ 2.00 (HU-013)', () => {
+    expect(calculateBalance(PAYMENTS, 1700, 100).needsAudit).toBe(true);
+    expect(calculateBalance(PAYMENTS, 1900, 500).needsAudit).toBe(false);
+  });
+
   it('la auditoría lista los cobros modificados y los fiados', () => {
     const list = [
       { method: 'efectivo', amountCents: 1000, modifiedAt: null },

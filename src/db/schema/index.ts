@@ -10,3 +10,4 @@ export * from './shifts';
 export * from './sessionEvents';
 export * from './sessionExtensions';
 export * from './sessions';
+export * from './settings';

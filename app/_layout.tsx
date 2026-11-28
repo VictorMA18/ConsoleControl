@@ -110,6 +110,7 @@ export default function RootLayout() {
           <Stack.Screen name="salud/[consoleId]" />
           <Stack.Screen name="catalogo/index" />
           <Stack.Screen name="catalogo/gestion" />
+          <Stack.Screen name="configuracion" />
         </Stack>
         {brandVisible ? <BrandSplash ready onDone={hideBrand} /> : null}
       </QueryClientProvider>

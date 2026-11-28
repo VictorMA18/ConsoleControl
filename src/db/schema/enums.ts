@@ -12,6 +12,15 @@ export type ConsoleStatus = (typeof CONSOLE_STATUSES)[number];
 export const SESSION_MODES = ['fijo_30', 'fijo_60', 'fijo_120', 'libre'] as const;
 export type SessionMode = (typeof SESSION_MODES)[number];
 
+// Reglas que el propietario puede cambiar (HU-013). Los precios están en `rates`.
+export const SETTING_KEYS = [
+  'credit_limit_cents',
+  'audit_threshold_cents',
+  'cleaning_threshold_hours',
+  'thermal_paste_threshold_hours',
+] as const;
+export type SettingKey = (typeof SETTING_KEYS)[number];
+
 // Bloques de tiempo con precio propio en el tarifario (T12). Pasada la hora se suman.
 export const RATE_BLOCK_MINUTES = [15, 30, 45, 60, 120] as const;
 export type RateBlockMinutes = (typeof RATE_BLOCK_MINUTES)[number];

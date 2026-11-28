@@ -61,9 +61,9 @@ beforeEach(() => {
 
 describe('CP-011 · sesión con 6 mandos (D-05)', () => {
   it.each([
-    ['ps4', 2200],
-    ['xbox', 3250],
-    ['ps5', 2830],
+    ['ps4', 1200],
+    ['xbox', 1500],
+    ['ps5', 1410],
   ] as const)('CP-011 acepta 6 mandos en %s y estima %i céntimos', async (type, totalCents) => {
     const consoleRow = consoleOf(type);
     jest.mocked(getConsoleById).mockResolvedValue(consoleRow);

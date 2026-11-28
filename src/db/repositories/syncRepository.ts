@@ -13,6 +13,7 @@ import {
   sessionEvents,
   sessionExtensions,
   sessions,
+  settings,
   shifts,
 } from '../schema';
 
@@ -32,6 +33,7 @@ const TABLES = {
   games,
   game_consoles: gameConsoles,
   session_events: sessionEvents,
+  settings,
 } as const;
 
 // Todas las tablas comparten las columnas de control; para las consultas basta con esa forma.

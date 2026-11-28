@@ -7,7 +7,7 @@ import {
   getActiveSessions,
   getPendingSessionsWithConsole,
 } from '../db/repositories/sessionRepository';
-import { startSession, type StartSessionResult } from './sessionService';
+import { estimateTotalCents, startSession, type StartSessionResult } from './sessionService';
 
 // Apoyo para las pruebas manuales en el celular (solo desarrollo): persistencia de TW-28 y
 // escenarios de inicio de sesión de T09.
@@ -55,10 +55,6 @@ export async function createTestSession(
     throw new Error('No hay consolas registradas');
   }
   const rates = await getRateBlocks(firstConsole.consoleType);
-  const rate = rates.find((r) => r.blockMinutes === 30);
-  if (!rate) {
-    throw new Error(`No hay tarifa de 30 min para ${firstConsole.name}`);
-  }
   return createSession(
     {
       consoleId: firstConsole.id,
@@ -66,7 +62,8 @@ export async function createTestSession(
       controllerCount: 1,
       mode: 'fijo_30',
       durationMs,
-      totalCents: rate.priceCents,
+      // Del precio por hora, como una sesión real (HU-013): la fila de 30 min ya no se edita.
+      totalCents: estimateTotalCents(firstConsole.consoleType, 'fijo_30', 1, rates),
     },
     testStartedAt(now),
   );

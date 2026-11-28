@@ -2,8 +2,9 @@ import type { BalanceStatus, PaymentMethod } from '../db/schema/enums';
 
 // Arqueo de caja (HU-007, RN-05). Funciones puras en céntimos enteros.
 
-// Si la diferencia supera este monto (S/ 2.00) se muestra la lista de auditoría. No decide si el
-// balance es "Conforme": eso solo ocurre con diferencia exacta de cero (por confirmar con VN).
+// Si la diferencia supera este monto se muestra la lista de auditoría. S/ 2.00 es el valor inicial;
+// el propietario puede cambiarlo (HU-013). No decide si el balance es "Conforme": eso solo ocurre
+// con diferencia exacta de cero (por confirmar con VN).
 export const AUDIT_THRESHOLD_CENTS = 200;
 
 type PaymentLike = { method: PaymentMethod; amountCents: number };
@@ -25,6 +26,7 @@ export type Balance = {
 export function calculateBalance(
   payments: readonly PaymentLike[],
   countedCashCents: number,
+  auditThresholdCents: number = AUDIT_THRESHOLD_CENTS,
 ): Balance {
   const sum = (methods: readonly PaymentMethod[]) =>
     payments
@@ -42,7 +44,7 @@ export function calculateBalance(
     countedCashCents,
     differenceCents,
     status: differenceCents === 0 ? 'conforme' : differenceCents < 0 ? 'faltante' : 'sobrante',
-    needsAudit: Math.abs(differenceCents) > AUDIT_THRESHOLD_CENTS,
+    needsAudit: Math.abs(differenceCents) > auditThresholdCents,
   };
 }
 

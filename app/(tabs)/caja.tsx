@@ -21,8 +21,10 @@ import { Button } from '../../src/components/ui/button';
 import { Icon } from '../../src/components/ui/icon';
 import { Input } from '../../src/components/ui/input';
 import { Text } from '../../src/components/ui/text';
+import { useSettings } from '../../src/hooks/useSettings';
 import { useClosedShifts, useCloseShift, useShiftOverview } from '../../src/hooks/useShift';
 import { auditEntries, calculateBalance } from '../../src/services/balance';
+import { DEFAULT_SETTINGS } from '../../src/services/settings';
 import { parseTendered } from '../../src/services/change';
 import { cn } from '../../src/utils/cn';
 import { formatMoney, formatSignedMoney } from '../../src/utils/formatMoney';
@@ -107,6 +109,7 @@ function formatDateTime(timestamp: number): string {
 export default function CashScreen() {
   const { data: overview, isPending } = useShiftOverview();
   const { data: closedShifts } = useClosedShifts();
+  const { data: settings = DEFAULT_SETTINGS } = useSettings();
   const closeShift = useCloseShift();
   const [counted, setCounted] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -119,7 +122,7 @@ export default function CashScreen() {
   const payments = overview?.payments ?? [];
   const hasShift = overview?.shift != null;
   const typed = counted.trim() !== '';
-  const balance = calculateBalance(payments, parseTendered(counted));
+  const balance = calculateBalance(payments, parseTendered(counted), settings.auditThresholdCents);
   const audit = typed && balance.needsAudit ? auditEntries(payments) : [];
   const look = BALANCE_LOOK[balance.status];
   const sessionCount = new Set(payments.map((payment) => payment.sessionId)).size;
@@ -257,7 +260,8 @@ export default function CashScreen() {
         {audit.length > 0 ? (
           <Section title="Cobros a revisar">
             <Text className="text-sm text-muted-foreground">
-              La diferencia supera S/ 2.00: estos cobros están modificados o tienen saldo pendiente.
+              La diferencia supera {formatMoney(settings.auditThresholdCents)}: estos cobros están
+              modificados o tienen saldo pendiente.
             </Text>
             {audit.map((payment) => (
               <View

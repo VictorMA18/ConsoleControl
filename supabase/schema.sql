@@ -319,3 +319,26 @@ drop policy if exists session_events_update_own on public.session_events;
 create policy session_events_update_own on public.session_events for update to authenticated
   using ((select auth.uid()) = owner_id)
   with check ((select auth.uid()) = owner_id);
+
+create table if not exists public.settings (
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id uuid not null,
+  key text not null,
+  value bigint not null,
+  created_at bigint not null,
+  updated_at bigint not null,
+  primary key (owner_id, id)
+);
+alter table public.settings enable row level security;
+revoke all on public.settings from anon, authenticated;
+grant select, insert, update on public.settings to authenticated;
+drop policy if exists settings_select_own on public.settings;
+create policy settings_select_own on public.settings for select to authenticated
+  using ((select auth.uid()) = owner_id);
+drop policy if exists settings_insert_own on public.settings;
+create policy settings_insert_own on public.settings for insert to authenticated
+  with check ((select auth.uid()) = owner_id);
+drop policy if exists settings_update_own on public.settings;
+create policy settings_update_own on public.settings for update to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);

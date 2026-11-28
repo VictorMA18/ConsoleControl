@@ -46,13 +46,14 @@ const ps4 = consoleRow({
   operationalControllers: 4,
 });
 
-// Tarifario de PS5 de docs/architecture/tarifario.md.
+// Tarifario de PS5 de docs/architecture/tarifario.md: solo cuenta la hora (S/ 10.00) y el recargo
+// fijo por mando extra (S/ 1.00) desde HU-013.
 const ps5Rates = [
-  { blockMinutes: 15, priceCents: 250, extraControllerCents: 150 },
-  { blockMinutes: 30, priceCents: 500, extraControllerCents: 250 },
-  { blockMinutes: 45, priceCents: 750, extraControllerCents: 350 },
-  { blockMinutes: 60, priceCents: 1000, extraControllerCents: 450 },
-  { blockMinutes: 120, priceCents: 1900, extraControllerCents: 850 },
+  { blockMinutes: 15, priceCents: 250, extraControllerCents: 100 },
+  { blockMinutes: 30, priceCents: 500, extraControllerCents: 100 },
+  { blockMinutes: 45, priceCents: 750, extraControllerCents: 100 },
+  { blockMinutes: 60, priceCents: 1000, extraControllerCents: 100 },
+  { blockMinutes: 120, priceCents: 1900, extraControllerCents: 100 },
 ];
 
 let client: QueryClient;
@@ -182,11 +183,22 @@ describe('total estimado (T14)', () => {
     expect(await screen.findByTestId('total-estimado')).toHaveTextContent('S/ 10.00');
 
     await fireEvent.press(screen.getByTestId('mandos-6'));
-    expect(screen.getByTestId('total-estimado')).toHaveTextContent('S/ 28.30');
+    // 10.00 + 1.00 × 2 + 0.70 × 3 (30 % menos desde el 4.º mando en PS5).
+    expect(screen.getByTestId('total-estimado')).toHaveTextContent('S/ 14.10');
 
     await fireEvent.press(screen.getByTestId('modalidad-fijo_120'));
-    // 19.00 + 8.50 × 2 + 5.90 × 3 (30 % menos desde el 4.º mando en PS5).
-    expect(screen.getByTestId('total-estimado')).toHaveTextContent('S/ 53.70');
+    // 2 h salen de la hora: 20.00, y el recargo por mando no cambia (L24-L26).
+    expect(screen.getByTestId('total-estimado')).toHaveTextContent('S/ 24.10');
+  });
+
+  // L26: «≈ S/ 0.17 por minuto» y debajo «El total se redondea hacia arriba a S/ 0.10».
+  it('muestra el precio por minuto y la nota de redondeo', async () => {
+    await renderDialog();
+
+    expect(await screen.findByTestId('precio-por-minuto')).toHaveTextContent(
+      '≈ S/ 0.17 por minuto',
+    );
+    expect(screen.getByText('El total se redondea hacia arriba a S/ 0.10')).toBeTruthy();
   });
 
   it('en tiempo libre indica que el monto se calcula al cerrar', async () => {
@@ -196,5 +208,16 @@ describe('total estimado (T14)', () => {
 
     expect(screen.getByText('Se calcula al cerrar')).toBeTruthy();
     expect(screen.queryByTestId('total-estimado')).toBeNull();
+    expect(screen.getByTestId('precio-por-minuto')).toHaveTextContent('≈ S/ 0.17 por minuto');
+    expect(screen.getByText('El total se redondea hacia arriba a S/ 0.10')).toBeTruthy();
+  });
+
+  it('en tiempo libre también muestra el recargo fijo de los mandos extra', async () => {
+    await renderDialog();
+
+    await fireEvent.press(await screen.findByTestId('mandos-2'));
+    await fireEvent.press(screen.getByTestId('modalidad-libre'));
+
+    expect(screen.getByText('1 × mando extra de S/ 1.00')).toBeTruthy();
   });
 });
