@@ -1,13 +1,13 @@
-import { readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
-
 // Runs the real .sql files on SQLite the way the app does: foreign keys on and every pending
 // migration inside one transaction.
+// The project does not include the Node types, so the built-in modules are loaded this way.
+const { readdirSync, readFileSync } = process.getBuiltinModule('node:fs');
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
 
-const DIR = join(__dirname, '../../src/db/migrations');
+// Jest runs from the repository root.
+const DIR = 'src/db/migrations';
 const FILES = readdirSync(DIR)
-  .filter((file) => file.endsWith('.sql'))
+  .filter((file: string) => file.endsWith('.sql'))
   .sort();
 
 type Db = InstanceType<typeof DatabaseSync>;
@@ -15,7 +15,7 @@ type Db = InstanceType<typeof DatabaseSync>;
 function migrate(db: Db, files: string[]) {
   db.exec('PRAGMA foreign_keys = ON; BEGIN');
   for (const file of files) {
-    for (const statement of readFileSync(join(DIR, file), 'utf8').split(
+    for (const statement of readFileSync(`${DIR}/${file}`, 'utf8').split(
       '--> statement-breakpoint',
     )) {
       db.exec(statement);
@@ -27,7 +27,7 @@ function migrate(db: Db, files: string[]) {
 const count = (db: Db, table: string) =>
   db.prepare(`select count(*) as total from ${table}`).get()?.total;
 
-const beforeRestore = FILES.findIndex((file) => file.startsWith('0009_'));
+const beforeRestore = FILES.findIndex((file: string) => file.startsWith('0009_'));
 const PS5 = '551f976b-9f52-4e32-9db4-a2c938431f4f';
 const SWITCH = 'fb64a232-3044-4929-99c9-8a0c7203cdac';
 const PS3 = '2c26a7b0-b208-44c7-b905-8de14c44db65';
