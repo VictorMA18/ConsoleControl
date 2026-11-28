@@ -25,4 +25,4 @@ Usar `expo-secure-store`, instalado con `npx expo install`. Viene incluido en Ex
 
 - Solo `src/services/pinService.ts` importa `expo-secure-store`.
 - El PIN evita cambios accidentales o curiosos. No es seguridad fuerte frente a alguien con acceso al teléfono: son 10 000 combinaciones.
-- No hay recuperación en el MVP; ver [la guía del PIN](../guides/pin-configuracion.md).
+- Recuperación con un código de 8 caracteres guardado también como hash con sal en el mismo almacenamiento (HU-013, L26); ver [la guía del PIN](../guides/pin-configuracion.md).
