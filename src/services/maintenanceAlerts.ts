@@ -2,8 +2,8 @@ import type { MaintenanceKind } from '../db/schema/enums';
 
 // Alertas de mantenimiento preventivo (HU-014). Funciones puras, sin base de datos.
 
-// Umbrales en horas de uso desde la última intervención de cada tipo. HU-013 (Sprint 4) los hará
-// configurables; mientras tanto son constantes con nombre.
+// Umbrales iniciales, en horas de uso desde la última intervención de cada tipo. El propietario
+// puede cambiarlos (HU-013).
 export const CLEANING_THRESHOLD_HOURS = 150;
 export const THERMAL_PASTE_THRESHOLD_HOURS = 500;
 

@@ -1,8 +1,8 @@
-# Fase 3 · Sprint 4: fiados y parametrización
+# Fase 3 · Sprint 4: fiados, parametrización, mandos y catálogo
 
 ## Objetivo
 
-Gestión completa de fiados (HU-011) y tarifas, umbrales y reglas configurables (HU-013).
+Gestión de fiados (HU-011), tarifas y reglas configurables (HU-013), sustitución de mandos (HU-015) y catálogo de juegos (HU-016). **Cerrada el 28/11/2026.**
 
 ## Fechas
 
@@ -10,7 +10,7 @@ Gestión completa de fiados (HU-011) y tarifas, umbrales y reglas configurables 
 
 ## Entregables
 
-Por definir: VN entregará las instrucciones como las de los sprints 2 y 3. Detalle en [`sprint-4/README.md`](sprint-4/README.md).
+Las cuatro historias en `develop`. Detalle en [`sprint-4/README.md`](sprint-4/README.md).
 
 ## Criterio de salida
 
@@ -19,7 +19,7 @@ Por definir: VN entregará las instrucciones como las de los sprints 2 y 3. Deta
 
 ## Riesgos
 
-- Los umbrales y reglas que hoy son constantes con nombre (gracia, fracción, umbral de arqueo, horas de mantenimiento) pasan a ser configurables.
+- Cambiaron reglas de historias anteriores (cobro por minuto y por hora, mando extra fijo, total del turno sin fiado).
 - El cliente pide login (Observación O1).
 
 ## Depende de

@@ -23,15 +23,15 @@ Cinco consolas, una por tipo. PS5 y Switch tienen 6 mandos; las demás, 4 (`CONT
 
 ## Tarifario del seed
 
-Montos en soles. `Precio` es el bloque con 1 mando. `Extra` es el recargo del bloque por cada mando desde el segundo (RN-01). En `ps5` y `switch`, desde el 4.º mando el extra lleva 30 % de descuento, redondeado hacia abajo a S/ 0.10.
+Montos en soles. Desde HU-013 solo cuentan el precio por hora con 1 mando y el recargo fijo por mando extra, una vez por sesión (RN-01). El tiempo se cobra como hora × minutos ÷ 60, redondeado hacia arriba a S/ 0.10. En `ps5` y `switch`, desde el 4.º mando el recargo lleva 30 % de descuento, redondeado hacia abajo a S/ 0.10 (S/ 0.70). Detalle en [`tarifario.md`](../architecture/tarifario.md).
 
-| Tipo                    | 15 min      | 30 min      | 45 min      | 60 min       | 120 min      |
-| ----------------------- | ----------- | ----------- | ----------- | ------------ | ------------ |
-| `ps3` precio / extra    | 1.50 / 0.50 | 2.50 / 1.00 | 4.00 / 1.50 | 5.00 / 2.00  | 9.00 / 3.50  |
-| `ps4` precio / extra    | 2.00 / 1.00 | 3.50 / 1.50 | 5.50 / 2.50 | 7.00 / 3.00  | 13.00 / 5.50 |
-| `switch` precio / extra | 2.00 / 1.00 | 4.00 / 2.00 | 6.00 / 3.00 | 8.00 / 3.50  | 15.00 / 6.50 |
-| `ps5` precio / extra    | 2.50 / 1.50 | 5.00 / 2.50 | 7.50 / 3.50 | 10.00 / 4.50 | 19.00 / 8.50 |
-| `xbox` precio / extra   | 2.50 / 1.50 | 5.00 / 2.50 | 7.50 / 3.50 | 10.00 / 4.50 | 19.00 / 8.50 |
+| Tipo     | Por hora | Mando extra |
+| -------- | -------- | ----------- |
+| `ps3`    | 5.00     | 1.00        |
+| `ps4`    | 7.00     | 1.00        |
+| `switch` | 8.00     | 1.00        |
+| `ps5`    | 10.00    | 1.00        |
+| `xbox`   | 10.00    | 1.00        |
 
 ## Datos por caso
 
@@ -44,27 +44,27 @@ PS5 #1 con `fijo_120` y 2 mandos, para que no venza durante la prueba. Otra cons
 | Consola | Modalidad | Mandos | Cálculo         | Total esperado |
 | ------- | --------- | ------ | --------------- | -------------- |
 | PS4     | `fijo_60` | 1      | 7.00            | S/ 7.00        |
-| PS4     | `fijo_60` | 2      | 7.00 + 3.00     | S/ 10.00       |
-| PS4     | `fijo_60` | 3      | 7.00 + 3.00 × 2 | S/ 13.00       |
-| PS5     | `fijo_60` | 2      | 10.00 + 4.50    | S/ 14.50       |
+| PS4     | `fijo_60` | 2      | 7.00 + 1.00     | S/ 8.00        |
+| PS4     | `fijo_60` | 3      | 7.00 + 1.00 × 2 | S/ 9.00        |
+| PS5     | `fijo_60` | 2      | 10.00 + 1.00    | S/ 11.00       |
 
 ### D-04 · CP-008, tiempo fijo con 1 mando
 
 | Tipo     | `fijo_30` | `fijo_60` | `fijo_120` |
 | -------- | --------- | --------- | ---------- |
-| `ps3`    | S/ 2.50   | S/ 5.00   | S/ 9.00    |
-| `ps4`    | S/ 3.50   | S/ 7.00   | S/ 13.00   |
-| `switch` | S/ 4.00   | S/ 8.00   | S/ 15.00   |
-| `ps5`    | S/ 5.00   | S/ 10.00  | S/ 19.00   |
-| `xbox`   | S/ 5.00   | S/ 10.00  | S/ 19.00   |
+| `ps3`    | S/ 2.50   | S/ 5.00   | S/ 10.00   |
+| `ps4`    | S/ 3.50   | S/ 7.00   | S/ 14.00   |
+| `switch` | S/ 4.00   | S/ 8.00   | S/ 16.00   |
+| `ps5`    | S/ 5.00   | S/ 10.00  | S/ 20.00   |
+| `xbox`   | S/ 5.00   | S/ 10.00  | S/ 20.00   |
 
 ### D-05 · CP-011, 6 mandos con `fijo_60`
 
 | Consola                       | Cálculo                     | Total esperado |
 | ----------------------------- | --------------------------- | -------------- |
-| PS4 (sin descuento)           | 7.00 + 3.00 × 5             | S/ 22.00       |
-| Xbox (sin descuento)          | 10.00 + 4.50 × 5            | S/ 32.50       |
-| PS5 (mandos 4.º a 6.º a 3.10) | 10.00 + 4.50 × 2 + 3.10 × 3 | S/ 28.30       |
+| PS4 (sin descuento)           | 7.00 + 1.00 × 5             | S/ 12.00       |
+| Xbox (sin descuento)          | 10.00 + 1.00 × 5            | S/ 15.00       |
+| PS5 (mandos 4.º a 6.º a 0.70) | 10.00 + 1.00 × 2 + 0.70 × 3 | S/ 14.10       |
 
 PS5 #1 tiene 6 mandos, así que el caso se ejecuta con ella.
 

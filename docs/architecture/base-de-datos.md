@@ -114,13 +114,13 @@ Cada alquiler de una consola. Es la tabla central de HU-001 a HU-004.
 | `status`                                  | TEXT        | No   | `activa`; `por_cobrar` al finalizarla (HU-005); `cobrada` al registrar el pago (HU-006). `finalizada` es el cierre sin cobro de las herramientas de desarrollo ([ADR 0013](../adr/0013-estados-de-sesion-y-cobro.md)) |
 | `total_cents`                             | INTEGER     | No   | Monto en céntimos. Al abrir se guarda el estimado del tiempo contratado con el motor de tarifas (0 en tiempo libre) y al cerrar, el definitivo                                                                        |
 | `played_minutes`                          | INTEGER     | Sí   | Minutos jugados al finalizar (HU-005). Nulo mientras la sesión está activa                                                                                                                                            |
-| `charged_minutes`                         | INTEGER     | Sí   | Minutos que se cobran, en bloques de 15 con 3 min de gracia (RN-03)                                                                                                                                                   |
+| `charged_minutes`                         | INTEGER     | Sí   | Minutos que se cobran: los jugados, o los contratados dentro de la tolerancia (RN-03)                                                                                                                                 |
 | `penalty_cents`                           | INTEGER     | Sí   | Cobro por el exceso sobre el tiempo contratado, en céntimos                                                                                                                                                           |
 | `created_at`, `updated_at`, `sync_status` |             |      | Columnas de control (sección 4)                                                                                                                                                                                       |
 
 ### 3.4. `rates`
 
-Tarifario por tipo de consola y bloque de tiempo (HU-003, T13). Las reglas de cobro están en `src/services/tariff.ts`: bloques de 15 min con 3 min de gracia (RN-03), suma de bloques pasada la hora, recargo por mando desde el segundo (RN-01) y 30 % de descuento desde el 4.º mando en Switch y PS5.
+Tarifario por tipo de consola y bloque de tiempo (HU-003, T13). Las reglas de cobro están en `src/services/tariff.ts`: tiempo jugado cobrado por minuto con el precio de la hora (RN-03), suma de bloques en tiempos contratados de más de una hora, recargo por mando desde el segundo (RN-01) y 30 % de descuento desde el 4.º mando en Switch y PS5.
 
 | Columna                                   | Tipo    | Nulo | Descripción                                                    |
 | ----------------------------------------- | ------- | ---- | -------------------------------------------------------------- |
@@ -162,6 +162,29 @@ Turno de caja (HU-007). Se abre con el primer cobro y se cierra con el arqueo; c
 | `difference_cents`                            | INTEGER | Sí     | Contado menos esperado; negativo es faltante       |
 | `balance`                                     | TEXT    | Sí     | `conforme`, `faltante` o `sobrante`                |
 | `created_at`, `updated_at`, `sync_status`     |         |        | Columnas de control (sección 4)                    |
+
+### 3.7. `games` y `game_consoles`
+
+Catálogo de juegos (HU-016, migración 0011). `games` guarda `name`, `search_name` (nombre normalizado, único entre los no quitados) y `removed_at`: quitar un juego no borra filas, porque el respaldo no borra. `game_consoles` une cada juego (`game_id`) con las consolas del inventario que lo tienen (`console_id`). La semilla carga juegos **de ejemplo, para reemplazar por el catálogo real**.
+
+### 3.8. `session_events`
+
+Hechos ocurridos durante una sesión (HU-015, migración 0012): `session_id`, `type` (hoy solo `sustitucion_mando`), `old_controller_id`, `new_controller_id` y `occurred_at`. La sustitución de un mando no modifica la sesión.
+
+### 3.9. `settings`
+
+Reglas configurables (HU-013), una fila por clave. Una clave sin fila usa el valor inicial de `src/services/settings.ts`. Los precios no van aquí: siguen en `rates`.
+
+| Columna                                   | Tipo    | Nulo | Descripción                                                                                                        |
+| ----------------------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------ |
+| `id`                                      | TEXT    | No   | UUID. Clave primaria                                                                                               |
+| `key`                                     | TEXT    | No   | `credit_limit_cents`, `audit_threshold_cents`, `cleaning_threshold_hours` o `thermal_paste_threshold_hours`. Única |
+| `value`                                   | INTEGER | No   | Valor en céntimos o en horas, según la clave                                                                       |
+| `created_at`, `updated_at`, `sync_status` |         |      | Columnas de control (sección 4)                                                                                    |
+
+### 3.10. `customers` y `customer_payments`
+
+Cuentas por cobrar (HU-011, migración 0015). `customers` guarda `name` y `search_name` (nombre normalizado, único: no distingue mayúsculas ni tildes). `customer_payments` son los abonos: `customer_id`, `method` (`efectivo`, `yape` o `plin`), `amount_cents` y `shift_id` (turno abierto en que entraron). `payments.customer_id` vincula cada cobro `fiado` con su cliente; al abrir la app se vinculan los anteriores que tenían nombre. El saldo no se guarda: es lo fiado menos lo abonado.
 
 ## 4. Columnas de control
 
@@ -237,10 +260,10 @@ Comprueba el criterio de T03 «Una sesión guardada sobrevive al cierre de la ap
 | #   | Pregunta                                                                                                                                                                                                                                                                                                                                                             | A quién  |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | P1  | El documento de T12 trae dos juegos de precios que no coinciden: sus tablas (por ejemplo, PS4 1 h = S/ 5.00) y su CSV (PS4 1 h = S/ 7.00). Sus casos C4 y C8 también dan montos distintos en la tabla y en los «ejemplos de lectura». Se usa el CSV, que coincide con los ejemplos de lectura. **Resuelta:** vale el CSV, aprobado en [`tarifario.md`](tarifario.md) | JS (T12) |
-| P2  | ~~En tiempo libre, ¿se cobra por hora completa, por fracción o por minuto?~~ Resuelta por T12: bloques de 15 min con 3 min de gracia                                                                                                                                                                                                                                 | —        |
+| P2  | ~~En tiempo libre, ¿se cobra por hora completa, por fracción o por minuto?~~ Resuelta por T12 y cambiada por el cliente el 28/11/2026: por minuto jugado                                                                                                                                                                                                             | —        |
 | P3  | Consolas y mandos reales del local. T12 menciona PS3, PS4, Switch y PS5 en un lugar, y además Xbox en su CSV. Se dejan los cinco tipos                                                                                                                                                                                                                               | JS       |
 | P5  | Máximo de mandos por sesión: T12 dice 8 en un lugar y 6 en `reglas.csv`. HU-001 y la app usan 6                                                                                                                                                                                                                                                                      | JS       |
-| P6  | `calculateRate` recibe minutos enteros. Al cerrar la sesión (HU-005) habrá que pasar el tiempo jugado a minutos: ¿minutos completos (12 min 50 s = 12) o iniciados (= 13)? Cambia el bloque solo cerca de los límites de la gracia                                                                                                                                   | JS       |
+| P6  | ~~`calculateRate` recibe minutos enteros. Al cerrar la sesión (HU-005) habrá que pasar el tiempo jugado a minutos: ¿minutos completos (12 min 50 s = 12) o iniciados (= 13)? Cambia el bloque solo cerca de los límites de la gracia~~ Resuelta: minutos iniciados, cobrados por minuto                                                                              | JS       |
 | P4  | Jira pide este documento en `docs/base-de-datos.md`; se ubica en `docs/architecture/` para seguir la estructura de `docs/`                                                                                                                                                                                                                                           | VN       |
 
 ## 9. Aprobación

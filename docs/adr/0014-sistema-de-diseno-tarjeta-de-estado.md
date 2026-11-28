@@ -24,7 +24,7 @@ VN diseñó la tarjeta de consola que quiere ver en el muro: una franja de color
   - pantallas que entran deslizando desde la derecha y salen hacia la derecha al volver; diálogo de sesión que sube y baja al cerrarlo; pestañas con un desplazamiento corto y fundido (`shift`), a pedido de VN;
   - tarjeta presionada a 0.97 en 120 ms (`PressableScale`); color de la franja que cambia en 200 ms;
   - en el muro, reacomodo con `LinearTransition` (220 ms) y fundido de entrada de 200 ms;
-  - `ConfirmDialog` entra desde 0.96 con opacidad en 200 ms y sale encogiéndose en 150 ms (se mantiene montado mientras sale);
+  - `ConfirmDialog` usa el fundido nativo del `Modal`, sin Reanimated: sus animaciones de entrada y salida dentro del `Modal` dejaban el diálogo a medias o invisible y cerraban la app en Android (comprobado en el emulador el 27/11/2026);
   - curva `cubicBezier(0.23, 1, 0.32, 1)`; solo se animan `transform`, `opacity` y color; con movimiento reducido no hay escala ni titileo.
 - **Bordes del sistema y teclado.** La app se dibuja de borde a borde: la barra de pestañas, los botones fijos abajo y el final de las pantallas sin barra suman el margen inferior del sistema (`useInsets`). Los formularios usan `react-native-keyboard-controller` (`KeyboardProvider` y `FormScrollView`), incluido en Expo Go, para que el campo enfocado quede encima del teclado.
 - **Identificadores.** Las máquinas se llaman «MAQ #n» (migración 0005) y el muro tiene un buscador por número.

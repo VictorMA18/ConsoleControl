@@ -28,6 +28,12 @@ jest.mock('../../src/services/healthService', () => ({ listEquipment: jest.fn(as
 jest.mock('../../src/services/maintenanceService', () => ({
   listMaintenances: jest.fn(async () => []),
 }));
+// Umbrales configurables (HU-013): los de siempre.
+jest.mock('../../src/services/settingsService', () => ({
+  getSettings: jest.fn(
+    async () => jest.requireActual('../../src/services/settings').DEFAULT_SETTINGS,
+  ),
+}));
 jest.mock('../../src/services/sessionService', () => ({
   listActiveSessions: jest.fn(),
   listPendingSessions: jest.fn(),
@@ -93,6 +99,14 @@ describe('muro de consolas (T07)', () => {
 
     expect(screen.queryByText('PS4 #1')).toBeNull();
     expect(screen.getByText('PS5 #1')).toBeTruthy();
+  });
+
+  it('el botón de la cabecera abre el catálogo de juegos (HU-016)', async () => {
+    await renderWall();
+
+    await fireEvent.press(screen.getByTestId('abrir-catalogo'));
+
+    expect(mockPush).toHaveBeenCalledWith('/catalogo');
   });
 
   it('al tocar una consola abre su diálogo de sesión', async () => {

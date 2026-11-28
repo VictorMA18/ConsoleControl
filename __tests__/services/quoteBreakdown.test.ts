@@ -12,12 +12,13 @@ const ratesOf = (type: (typeof CONSOLE_TYPES)[number]) =>
     }));
 
 describe('desglose del total estimado', () => {
-  it('PS5, 1 h, 6 mandos: 10.00 + 2 × 4.50 + 3 × 3.10 = S/ 28.30 (caso 3 del tarifario)', () => {
-    expect(quoteBreakdown('ps5', 'fijo_60', 6, ratesOf('ps5'))).toEqual({
-      baseCents: 1000,
-      regular: { count: 2, unitCents: 450 },
-      discounted: { count: 3, unitCents: 310 },
-      totalCents: 2830,
+  it('PS5, 2 h, 6 mandos: 20.00 + 2 × 1.00 + 3 × 0.70 = S/ 24.10', () => {
+    expect(quoteBreakdown('ps5', 'fijo_120', 6, ratesOf('ps5'))).toEqual({
+      perMinuteCents: 17,
+      baseCents: 2000,
+      regular: { count: 2, unitCents: 100 },
+      discounted: { count: 3, unitCents: 70 },
+      totalCents: 2410,
     });
   });
 
@@ -34,7 +35,17 @@ describe('desglose del total estimado', () => {
     }
   });
 
-  it('en tiempo libre no hay desglose', () => {
-    expect(quoteBreakdown('ps4', 'libre', 2, ratesOf('ps4'))).toBeNull();
+  it('en tiempo libre muestra el precio por minuto y los mandos, sin total', () => {
+    expect(quoteBreakdown('ps4', 'libre', 2, ratesOf('ps4'))).toEqual({
+      perMinuteCents: 12,
+      baseCents: null,
+      regular: { count: 1, unitCents: 100 },
+      discounted: { count: 0, unitCents: 70 },
+      totalCents: null,
+    });
+  });
+
+  it('sin precio por hora no hay desglose', () => {
+    expect(quoteBreakdown('ps4', 'fijo_30', 1, [])).toBeNull();
   });
 });

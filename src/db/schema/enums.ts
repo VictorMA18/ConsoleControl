@@ -12,6 +12,15 @@ export type ConsoleStatus = (typeof CONSOLE_STATUSES)[number];
 export const SESSION_MODES = ['fijo_30', 'fijo_60', 'fijo_120', 'libre'] as const;
 export type SessionMode = (typeof SESSION_MODES)[number];
 
+// Reglas que el propietario puede cambiar (HU-013). Los precios están en `rates`.
+export const SETTING_KEYS = [
+  'credit_limit_cents',
+  'audit_threshold_cents',
+  'cleaning_threshold_hours',
+  'thermal_paste_threshold_hours',
+] as const;
+export type SettingKey = (typeof SETTING_KEYS)[number];
+
 // Bloques de tiempo con precio propio en el tarifario (T12). Pasada la hora se suman.
 export const RATE_BLOCK_MINUTES = [15, 30, 45, 60, 120] as const;
 export type RateBlockMinutes = (typeof RATE_BLOCK_MINUTES)[number];
@@ -26,9 +35,13 @@ export type SessionStatus = (typeof SESSION_STATUSES)[number];
 export const CONTROLLER_STATUSES = ['operativo', 'en_uso', 'mantenimiento', 'averiado'] as const;
 export type ControllerStatus = (typeof CONTROLLER_STATUSES)[number];
 
-// Cómo se pagó (HU-006). 'fiado' solo se registra como método; su gestión es HU-011.
+// Cómo se pagó (HU-006). 'fiado' deja una deuda del cliente (HU-011).
 export const PAYMENT_METHODS = ['efectivo', 'yape', 'plin', 'fiado'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+// Con qué se puede abonar una deuda (HU-011): dinero que entra, no otro fiado.
+export const DEBT_PAYMENT_METHODS = ['efectivo', 'yape', 'plin'] as const;
+export type DebtPaymentMethod = (typeof DEBT_PAYMENT_METHODS)[number];
 
 // Turno de caja (HU-007): abierto hasta que el propietario cierra y concilia la caja (RN-05).
 export const SHIFT_STATUSES = ['abierto', 'cerrado'] as const;
@@ -46,3 +59,7 @@ export const MAX_CONTROLLERS = 6;
 // Intervenciones de mantenimiento preventivo de una consola (HU-014).
 export const MAINTENANCE_KINDS = ['limpieza', 'pasta_termica'] as const;
 export type MaintenanceKind = (typeof MAINTENANCE_KINDS)[number];
+
+// Hechos que se registran durante una sesión (HU-015).
+export const SESSION_EVENT_TYPES = ['sustitucion_mando'] as const;
+export type SessionEventType = (typeof SESSION_EVENT_TYPES)[number];

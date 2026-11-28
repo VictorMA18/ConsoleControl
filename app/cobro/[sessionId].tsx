@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ConfirmDialog } from '../../src/components/ConfirmDialog';
+import { ControllerReplacement } from '../../src/components/ControllerReplacement';
 import { ExtendTime } from '../../src/components/ExtendTime';
 import { FormScrollView } from '../../src/components/FormScrollView';
 import { PaymentForm } from '../../src/components/PaymentForm';
@@ -28,7 +29,8 @@ import { cardState, type CardState } from '../../src/utils/cardState';
 // Resumen de cobro de una consola ocupada (HU-005, CU-002). Mientras la sesión sigue activa muestra
 // la liquidación al momento (se recalcula cada segundo, sin consultar la base) y permite
 // finalizarla; una vez finalizada queda "por cobrar" con el resumen fijo y el formulario de pago
-// (HU-006). Mientras está activa y es de tiempo fijo se le puede añadir tiempo (HU-009).
+// (HU-006). Mientras está activa y es de tiempo fijo se le puede añadir tiempo (HU-009), y
+// siempre que siga activa se puede cambiar un mando averiado (HU-015).
 export default function SettlementScreen() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const router = useRouter();
@@ -111,6 +113,7 @@ export default function SettlementScreen() {
             onExtend={extend}
           />
         ) : null}
+        {active ? <ControllerReplacement sessionId={session.id} /> : null}
         {payable ? (
           <PaymentForm
             totalCents={session.totalCents}

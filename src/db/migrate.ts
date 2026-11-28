@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { db } from './client';
 import migrations from './migrations/migrations';
+import { linkUnassignedCredit } from './repositories/customerRepository';
 import { seedDatabase } from './seed';
 
 type DatabaseSetupState = { ready: boolean; error?: Error };
@@ -17,6 +18,7 @@ export function useDatabaseSetup(): DatabaseSetupState {
     migrate(db, migrations)
       .then(() => {
         seedDatabase(db);
+        linkUnassignedCredit(db);
         setState({ ready: true });
       })
       .catch((e: unknown) => {

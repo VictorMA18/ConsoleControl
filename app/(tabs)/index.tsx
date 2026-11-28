@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { LibraryBig } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, Vibration, View } from 'react-native';
+import { Pressable, ScrollView, Vibration, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { AlertBanner } from '../../src/components/AlertBanner';
@@ -11,6 +12,7 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { StateView } from '../../src/components/StateView';
 import { SyncIndicator } from '../../src/components/SyncIndicator';
 import { TypeFilter } from '../../src/components/TypeFilter';
+import { Icon } from '../../src/components/ui/icon';
 import { useActiveSessions } from '../../src/hooks/useActiveSessions';
 import { useConsoles } from '../../src/hooks/useConsoles';
 import { useHourlyPrices } from '../../src/hooks/useHourlyPrices';
@@ -65,7 +67,24 @@ export default function ConsoleWallScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScreenHeader logo right={<SyncIndicator />} />
+      <ScreenHeader
+        logo
+        right={
+          <View className="flex-row items-center gap-2">
+            <SyncIndicator />
+            <Pressable
+              testID="abrir-catalogo"
+              accessibilityRole="button"
+              accessibilityLabel="Catálogo de juegos"
+              onPress={once(() => router.push('/catalogo'))}
+              hitSlop={6}
+              className="h-11 w-11 items-center justify-center rounded-full bg-secondary active:bg-accent"
+            >
+              <Icon as={LibraryBig} size={22} />
+            </Pressable>
+          </View>
+        }
+      />
       {lastAlert ? <AlertBanner alert={lastAlert} onDismiss={() => setLastAlert(null)} /> : null}
       {maintenanceDue > 0 ? (
         <MaintenanceNotice count={maintenanceDue} onPress={once(() => router.push('/salud'))} />

@@ -39,7 +39,8 @@
             "backgroundColor": "#131416"
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "consolecontrol",
     "extra": {

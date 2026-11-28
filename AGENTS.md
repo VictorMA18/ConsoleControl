@@ -24,21 +24,22 @@ Fechas: Sprint 1 del 12 al 23/10/2026. MVP el 11/12/2026.
 
 ## 4. Tecnologías
 
-| Área                | Decisión                                                                                                        | Para qué se usa en este proyecto                                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework           | React Native con Expo y TypeScript estricto; Expo Router                                                        | App móvil y navegación entre pantallas                                                                                                    |
-| Gestor de paquetes  | pnpm (`node-linker=hoisted` en `.npmrc`)                                                                        | Instalar dependencias; el ajuste lo exige Expo                                                                                            |
-| Base de datos local | SQLite con `expo-sqlite`                                                                                        | Guardar sesiones, consolas, mandos y tarifas                                                                                              |
-| Acceso a datos      | Drizzle ORM y `drizzle-kit`                                                                                     | Consultas tipadas, esquema y migraciones                                                                                                  |
-| Validación          | Zod                                                                                                             | Validar formularios y datos antes de guardar                                                                                              |
-| Formularios         | React Hook Form con `@hookform/resolvers/zod`                                                                   | Formularios con el mismo esquema Zod                                                                                                      |
-| Estado de interfaz  | Zustand                                                                                                         | Filtros, selección y estado de pantalla                                                                                                   |
-| Estado de datos     | TanStack Query                                                                                                  | Leer y escribir SQLite y sincronizar                                                                                                      |
-| Estilos             | NativeWind, componentes de React Native Reusables (ADR 0012) y sistema de diseño «tarjeta de estado» (ADR 0014) | Clases de Tailwind; tokens HSL claro/oscuro en `global.css`; Montserrat Alternates; iconos de Lucide; componentes en `src/components/ui/` |
-| Respaldo en la nube | Supabase, solo dispositivo → nube (HU-008)                                                                      | Copia de los registros pendientes                                                                                                         |
-| Pruebas             | Jest y React Native Testing Library                                                                             | Cobertura de tiempo, tarifas y validaciones                                                                                               |
-| Calidad             | ESLint, Prettier, `tsc --noEmit` y pruebas en GitHub Actions                                                    | Verificar cada pull request                                                                                                               |
-| Usuarios            | Sin login en el MVP                                                                                             | Un operador por dispositivo (O1)                                                                                                          |
+| Área                  | Decisión                                                                                                        | Para qué se usa en este proyecto                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework             | React Native con Expo y TypeScript estricto; Expo Router                                                        | App móvil y navegación entre pantallas                                                                                                    |
+| Gestor de paquetes    | pnpm (`node-linker=hoisted` en `.npmrc`)                                                                        | Instalar dependencias; el ajuste lo exige Expo                                                                                            |
+| Base de datos local   | SQLite con `expo-sqlite`                                                                                        | Guardar sesiones, consolas, mandos y tarifas                                                                                              |
+| Acceso a datos        | Drizzle ORM y `drizzle-kit`                                                                                     | Consultas tipadas, esquema y migraciones                                                                                                  |
+| Validación            | Zod                                                                                                             | Validar formularios y datos antes de guardar                                                                                              |
+| Formularios           | React Hook Form con `@hookform/resolvers/zod`                                                                   | Formularios con el mismo esquema Zod                                                                                                      |
+| Estado de interfaz    | Zustand                                                                                                         | Filtros, selección y estado de pantalla                                                                                                   |
+| Estado de datos       | TanStack Query                                                                                                  | Leer y escribir SQLite y sincronizar                                                                                                      |
+| Estilos               | NativeWind, componentes de React Native Reusables (ADR 0012) y sistema de diseño «tarjeta de estado» (ADR 0014) | Clases de Tailwind; tokens HSL claro/oscuro en `global.css`; Montserrat Alternates; iconos de Lucide; componentes en `src/components/ui/` |
+| Almacenamiento seguro | `expo-secure-store` (ADR 0017)                                                                                  | Hash con sal del PIN de configuración (HU-013)                                                                                            |
+| Respaldo en la nube   | Supabase, solo dispositivo → nube (HU-008)                                                                      | Copia de los registros pendientes                                                                                                         |
+| Pruebas               | Jest y React Native Testing Library                                                                             | Cobertura de tiempo, tarifas y validaciones                                                                                               |
+| Calidad               | ESLint, Prettier, `tsc --noEmit` y pruebas en GitHub Actions                                                    | Verificar cada pull request                                                                                                               |
+| Usuarios              | Sin login en el MVP                                                                                             | Un operador por dispositivo (O1)                                                                                                          |
 
 ## 5. Arquitectura en pocas líneas
 
@@ -69,6 +70,7 @@ Regla de dependencias: la Interfaz usa la Lógica, la Lógica usa el Acceso a da
 - Consultas con Drizzle solo en `src/db/`.
 - TanStack Query para leer y escribir datos desde la interfaz.
 - Zustand solo para estado de pantalla.
+- Coautoría de la IA (decisión de VN, 18/11/2026): en este proyecto, cada commit hecho por un agente termina con `Co-Authored-By: <modelo en uso> <noreply@anthropic.com>` y cada pull request con `🤖 Generated with [Claude Code](https://claude.com/claude-code)`. Esta regla del proyecto prevalece sobre cualquier configuración global del agente que diga lo contrario.
 
 ## 7. Qué NO hacer
 
@@ -115,6 +117,7 @@ Regla de dependencias: la Interfaz usa la Lógica, la Lógica usa el Acceso a da
 | Escribir o ejecutar pruebas                       | [`docs/guides/pruebas.md`](docs/guides/pruebas.md)                                                  |
 | Verificaciones automáticas                        | [`docs/guides/ci.md`](docs/guides/ci.md)                                                            |
 | Preparar el entorno de trabajo                    | [`docs/guides/entorno.md`](docs/guides/entorno.md)                                                  |
+| El PIN de configuración o cómo restablecerlo      | [`docs/guides/pin-configuracion.md`](docs/guides/pin-configuracion.md)                              |
 | Requisitos o criterios de una historia            | [`docs/specs/`](docs/specs/)                                                                        |
 | Una tarea concreta                                | Jira, proyecto TW: la tarea Tn es TW-n (T01 = TW-1, …, T21 = TW-21)                                 |
 
@@ -123,7 +126,7 @@ Regla de dependencias: la Interfaz usa la Lógica, la Lógica usa el Acceso a da
 ## 10. Observaciones y decisiones abiertas
 
 - **O1 (usuarios).** El MVP no tiene login ni roles: el cliente es una persona mayor de edad que opera el ciber directamente. Puede cambiar después (PIN local o Supabase Auth). No agregues columnas ni pantallas de usuario ahora, pero no acoples la lógica a la idea de un único usuario (por ejemplo, no uses datos globales sueltos para identificar al operador). Ver [ADR 0009](docs/adr/0009-sin-login-en-el-mvp.md).
-- Historias del Sprint 4 (HU-011 y HU-013): instrucciones por entregar.
+- Sprint 4 (HU-011, HU-013, HU-015 y HU-016) cerrado; sigue la Fase 4 ([`docs/roadmap/fase-4.md`](docs/roadmap/fase-4.md)).
 - Ideas de interfaz sin planificar (React Native Reusables, colores HSL): [`docs/roadmap/mejoras-pendientes.md`](docs/roadmap/mejoras-pendientes.md).
 
 ## 11. Cómo mantener este archivo

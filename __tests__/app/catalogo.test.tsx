@@ -1,0 +1,125 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+
+import CatalogAdminScreen from '../../app/catalogo/gestion';
+import CatalogScreen from '../../app/catalogo/index';
+import { listConsoles } from '../../src/services/consoleService';
+import { addGame, type CatalogGame, listCatalog, removeGame } from '../../src/services/gameService';
+
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn() }) }));
+jest.mock('../../src/services/consoleService', () => ({ listConsoles: jest.fn() }));
+jest.mock('../../src/services/gameService', () => ({
+  listCatalog: jest.fn(),
+  addGame: jest.fn(async () => ({ ok: true })),
+  removeGame: jest.fn(async () => undefined),
+}));
+
+const SWITCH = 'fb64a232-3044-4929-99c9-8a0c7203cdac';
+const mario: CatalogGame = {
+  id: 'mario',
+  name: 'Mario Kart 8 Deluxe',
+  isSample: true,
+  consoles: [{ id: SWITCH, name: 'MAQ #5', consoleType: 'switch' }],
+};
+const forza: CatalogGame = {
+  id: 'forza',
+  name: 'Forza Horizon 5',
+  isSample: false,
+  consoles: [{ id: 'xbox', name: 'MAQ #4', consoleType: 'xbox' }],
+};
+
+let client: QueryClient;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  jest.mocked(listCatalog).mockResolvedValue([forza, mario]);
+  jest.mocked(listConsoles).mockResolvedValue([
+    {
+      id: SWITCH,
+      name: 'MAQ #5',
+      consoleType: 'switch',
+      status: 'disponible',
+      usageMinutes: 0,
+      createdAt: 0,
+      updatedAt: 0,
+      syncStatus: 'pendiente',
+      operationalControllers: 6,
+    },
+  ]);
+});
+
+afterEach(() => client.clear());
+
+async function open(element: ReactElement) {
+  await render(<QueryClientProvider client={client}>{element}</QueryClientProvider>);
+  await screen.findByText('Forza Horizon 5');
+}
+
+describe('catalog screen (HU-016)', () => {
+  it('filters while typing and shows where the game is', async () => {
+    await open(<CatalogScreen />);
+
+    await fireEvent.changeText(screen.getByTestId('buscar-juego'), 'kart');
+
+    expect(screen.getByText('Mario Kart 8 Deluxe')).toBeTruthy();
+    expect(screen.getByText('MAQ #5')).toBeTruthy();
+    expect(screen.queryByText('Forza Horizon 5')).toBeNull();
+  });
+});
+
+describe('game management screen (HU-016)', () => {
+  it('shows the list first, with the example data notice', async () => {
+    await open(<CatalogAdminScreen />);
+
+    expect(screen.getByText(/datos de ejemplo, reemplazar por el catálogo real/)).toBeTruthy();
+    expect(screen.queryByTestId('nombre-juego')).toBeNull();
+  });
+
+  it('asks for confirmation and removes nothing when cancelled', async () => {
+    await open(<CatalogAdminScreen />);
+
+    await fireEvent.press(screen.getByTestId('quitar-juego-forza'));
+    expect(screen.getByText('Quitar juego')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Cancelar'));
+
+    expect(removeGame).not.toHaveBeenCalled();
+  });
+
+  it('removes the chosen game after confirming', async () => {
+    await open(<CatalogAdminScreen />);
+
+    await fireEvent.press(screen.getByTestId('quitar-juego-forza'));
+    await fireEvent.press(screen.getByTestId('confirmar'));
+
+    await waitFor(() => expect(removeGame).toHaveBeenCalledTimes(1));
+    expect(jest.mocked(removeGame).mock.calls[0]?.[0]).toBe('forza');
+  });
+
+  it('does not save an empty form and says what is missing', async () => {
+    await open(<CatalogAdminScreen />);
+    await fireEvent.press(screen.getByTestId('vista-agregar'));
+
+    await fireEvent.press(screen.getByTestId('agregar-juego'));
+
+    expect(await screen.findByText('Escribe el nombre del juego')).toBeTruthy();
+    expect(screen.getByText('Elige al menos una consola')).toBeTruthy();
+    expect(addGame).not.toHaveBeenCalled();
+  });
+
+  it('saves a valid game and goes back to the list', async () => {
+    await open(<CatalogAdminScreen />);
+    await fireEvent.press(screen.getByTestId('vista-agregar'));
+
+    await fireEvent.changeText(screen.getByTestId('nombre-juego'), 'Zelda');
+    await fireEvent.press(screen.getByTestId(`juego-consola-${SWITCH}`));
+    await fireEvent.press(screen.getByTestId('agregar-juego'));
+
+    expect(await screen.findByTestId('buscar-en-gestion')).toBeTruthy();
+    expect(jest.mocked(addGame).mock.calls[0]?.[0]).toEqual({
+      name: 'Zelda',
+      consoleIds: [SWITCH],
+    });
+  });
+});

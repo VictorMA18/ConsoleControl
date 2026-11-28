@@ -5,11 +5,17 @@ import { db } from '../client';
 import {
   consoles,
   controllers,
+  customerPayments,
+  customers,
+  gameConsoles,
+  games,
   maintenances,
   payments,
   rates,
+  sessionEvents,
   sessionExtensions,
   sessions,
+  settings,
   shifts,
 } from '../schema';
 
@@ -24,8 +30,14 @@ const TABLES = {
   shifts,
   sessions,
   session_extensions: sessionExtensions,
+  customers,
   payments,
+  customer_payments: customerPayments,
   maintenances,
+  games,
+  game_consoles: gameConsoles,
+  session_events: sessionEvents,
+  settings,
 } as const;
 
 // Todas las tablas comparten las columnas de control; para las consultas basta con esa forma.
