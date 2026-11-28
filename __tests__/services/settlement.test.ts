@@ -1,4 +1,5 @@
 import type { RateBlock } from '../../src/db/schema';
+import { seedRates } from '../../src/db/seedData';
 import { calculateSettlement, type SettlementInput } from '../../src/services/settlement';
 
 // Tarifas de la propia prueba, no las del seed: las cuentas no dependen de datos que cambien.
@@ -75,12 +76,54 @@ describe('calculateSettlement (HU-005) · tiempo fijo cobrado por tiempo jugado'
   });
 });
 
-describe('calculateSettlement (HU-005) · tiempo libre', () => {
-  it('cobra en bloques de 15 minutos con 3 de gracia', () => {
+// Cambio de regla pedido por el cliente (28/11/2026): sin bloques ni gracia, se cobra por minuto.
+describe('calculateSettlement (HU-005) · tiempo libre cobrado por minuto', () => {
+  it('cobra los minutos jugados, sin bloques ni penalidad', () => {
+    // 6.00 × 40 ÷ 60 = S/ 4.00.
     const result = settle({ durationMs: null, playedMs: 40 * MINUTE });
-    expect(result.contractedMinutes).toBeNull();
-    expect(result.extraMinutes).toBe(0);
-    expect(result.penaltyCents).toBe(0);
-    expect(result.totalCents).toBe(500);
+    expect(result).toMatchObject({
+      playedMinutes: 40,
+      contractedMinutes: null,
+      chargedMinutes: 40,
+      extraMinutes: 0,
+      baseCents: 400,
+      penaltyCents: 0,
+      totalCents: 400,
+    });
+  });
+
+  it.each([
+    [17, 290],
+    [20, 340],
+    [47, 790],
+  ])('PS5 con 1 mando: %i min cuestan %i céntimos', (minutes, cents) => {
+    const rates = seedRates.filter((rate) => rate.consoleType === 'ps5');
+    const result = settle({
+      consoleType: 'ps5',
+      durationMs: null,
+      playedMs: minutes * MINUTE,
+      rates,
+    });
+    expect(result.chargedMinutes).toBe(minutes);
+    expect(result.totalCents).toBe(cents);
+  });
+
+  it('usa el precio de la hora con sus mandos y el descuento de grupo', () => {
+    // Switch, 5 mandos: 8.00 + 2 × 3.50 + 2 × 2.40 = S/ 19.80 la hora; 30 min = S/ 9.90.
+    const rates = seedRates.filter((rate) => rate.consoleType === 'switch');
+    const result = settle({
+      consoleType: 'switch',
+      controllerCount: 5,
+      durationMs: null,
+      playedMs: 30 * MINUTE,
+      rates,
+    });
+    expect(result.totalCents).toBe(990);
+  });
+
+  it('cobra como mínimo un minuto', () => {
+    const result = settle({ durationMs: null, playedMs: 0 });
+    expect(result.chargedMinutes).toBe(1);
+    expect(result.totalCents).toBe(10);
   });
 });

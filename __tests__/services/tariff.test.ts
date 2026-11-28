@@ -2,7 +2,6 @@ import type { ConsoleType } from '../../src/db/schema/enums';
 import { seedRates } from '../../src/db/seedData';
 import {
   calculateRate,
-  chargedMinutes,
   discountedExtraCents,
   type RateBlock,
   proRatedCents,
@@ -19,29 +18,6 @@ function ratesOf(consoleType: ConsoleType): RateBlock[] {
       extraControllerCents,
     }));
 }
-
-describe('chargedMinutes · bloques de 15 min con 3 min de gracia (RN-03)', () => {
-  it.each([
-    [0, 15],
-    [1, 15],
-    [12, 15],
-    [17, 15],
-    [18, 15],
-    [19, 30],
-    [33, 30],
-    [34, 45],
-    [48, 45],
-    [49, 60],
-    [63, 60],
-    [64, 75],
-    [108, 105],
-    [109, 120],
-    [123, 120],
-    [124, 135],
-  ])('%i min jugados se cobran como %i', (played, charged) => {
-    expect(chargedMinutes(played)).toBe(charged);
-  });
-});
 
 describe('splitIntoPricedBlocks · pasada la hora se suman los precios', () => {
   it.each([
@@ -76,29 +52,24 @@ describe('discountedExtraCents · 70 % redondeado hacia abajo a S/ 0.10', () => 
   });
 });
 
-// Casos C1 a C8 del documento de T12, recalculados con los precios del CSV (PROVISIONALES: el
-// documento calcula C1 a C8 con los precios de sus tablas). C4 y C8 coinciden con sus
-// «ejemplos de lectura». C7 es una extensión de tiempo (HU-009) y queda para ese sprint.
+// Casos de tiempo contratado del documento de T12, recalculados con los precios del CSV
+// (PROVISIONALES). El tiempo libre ya no se cobra por bloques: ver settlement.test.ts.
 describe('calculateRate · casos de ejemplo de T12 (TW-102)', () => {
   it.each([
-    ['C1', 'ps3', 1, 30, 30, 30, 250],
-    ['C2', 'ps5', 2, 60, 60, 60, 1450],
-    ['C3', 'ps4', 4, 120, 120, 120, 2950],
-    ['C4', 'ps4', 3, null, 12, 15, 400],
-    ['C5', 'switch', 3, 60, 75, 75, 1900],
-    ['C6', 'ps3', 3, null, 40, 45, 700],
-    ['C8', 'ps4', 1, 60, 62, 60, 700],
+    ['C1', 'ps3', 1, 30, 250],
+    ['C2', 'ps5', 2, 60, 1450],
+    ['C3', 'ps4', 4, 120, 2950],
+    ['C5', 'switch', 3, 75, 1900],
+    ['C8', 'ps4', 1, 60, 700],
   ] as const)(
-    '%s: %s con %i mandos, contratado %s min, jugados %i → cobra %i min y %i céntimos',
-    (_case, consoleType, controllerCount, contractedMinutes, playedMinutes, charged, total) => {
+    '%s: %s con %i mandos, %i min → %i céntimos',
+    (_case, consoleType, controllerCount, minutes, total) => {
       const result = calculateRate({
         consoleType,
         controllerCount,
-        playedMinutes,
-        contractedMinutes,
+        minutes,
         rates: ratesOf(consoleType),
       });
-      expect(result.chargedMinutes).toBe(charged);
       expect(result.totalCents).toBe(total);
     },
   );
@@ -111,8 +82,7 @@ describe('calculateRate · RN-01 recargo por mando desde el segundo (TW-100)', (
     const result = calculateRate({
       consoleType: 'ps4',
       controllerCount: 1,
-      playedMinutes: 60,
-      contractedMinutes: 60,
+      minutes: 60,
       rates: ps4,
     });
     expect(result.totalCents).toBe(700);
@@ -122,8 +92,7 @@ describe('calculateRate · RN-01 recargo por mando desde el segundo (TW-100)', (
     const result = calculateRate({
       consoleType: 'ps4',
       controllerCount: 3,
-      playedMinutes: 60,
-      contractedMinutes: 60,
+      minutes: 60,
       rates: ps4,
     });
     expect(result.totalCents).toBe(700 + 2 * 300);
@@ -133,8 +102,7 @@ describe('calculateRate · RN-01 recargo por mando desde el segundo (TW-100)', (
     const result = calculateRate({
       consoleType: 'ps4',
       controllerCount: 6,
-      playedMinutes: 30,
-      contractedMinutes: 30,
+      minutes: 30,
       rates: ps4,
     });
     expect(result.totalCents).toBe(350 + 5 * 150);
@@ -144,8 +112,7 @@ describe('calculateRate · RN-01 recargo por mando desde el segundo (TW-100)', (
     const result = calculateRate({
       consoleType: 'switch',
       controllerCount: 5,
-      playedMinutes: 30,
-      contractedMinutes: 30,
+      minutes: 30,
       rates: ratesOf('switch'),
     });
     // 4.00 + 2 × 2.00 (2.º y 3.º) + 2 × 1.40 (4.º y 5.º).
@@ -156,8 +123,7 @@ describe('calculateRate · RN-01 recargo por mando desde el segundo (TW-100)', (
     const result = calculateRate({
       consoleType: 'ps5',
       controllerCount: 4,
-      playedMinutes: 120,
-      contractedMinutes: 120,
+      minutes: 120,
       rates: ratesOf('ps5'),
     });
     // 19.00 + 2 × 8.50 + 1 × 5.90.
@@ -165,25 +131,12 @@ describe('calculateRate · RN-01 recargo por mando desde el segundo (TW-100)', (
   });
 });
 
-describe('calculateRate · tiempo contratado y tiempo libre', () => {
-  it('si juega menos de lo contratado, cobra lo contratado', () => {
-    const result = calculateRate({
-      consoleType: 'ps4',
-      controllerCount: 1,
-      playedMinutes: 10,
-      contractedMinutes: 60,
-      rates: ratesOf('ps4'),
-    });
-    expect(result.chargedMinutes).toBe(60);
-    expect(result.totalCents).toBe(700);
-  });
-
-  it('en tiempo libre largo suma los bloques: 150 min = 2 h + 30 min', () => {
+describe('calculateRate · tiempo contratado largo', () => {
+  it('suma los bloques: 150 min = 2 h + 30 min', () => {
     const result = calculateRate({
       consoleType: 'ps4',
       controllerCount: 2,
-      playedMinutes: 150,
-      contractedMinutes: null,
+      minutes: 150,
       rates: ratesOf('ps4'),
     });
     expect(result.blocks).toEqual([120, 30]);
@@ -192,13 +145,7 @@ describe('calculateRate · tiempo contratado y tiempo libre', () => {
 
   it('falla si falta el precio de un bloque', () => {
     expect(() =>
-      calculateRate({
-        consoleType: 'ps4',
-        controllerCount: 1,
-        playedMinutes: 30,
-        contractedMinutes: null,
-        rates: [],
-      }),
+      calculateRate({ consoleType: 'ps4', controllerCount: 1, minutes: 30, rates: [] }),
     ).toThrow('No hay tarifa de 30 min para ps4');
   });
 });
@@ -207,12 +154,11 @@ describe('calculateRate · aritmética en céntimos (TW-101)', () => {
   it('devuelve siempre céntimos enteros', () => {
     for (const consoleType of ['ps3', 'ps4', 'ps5', 'xbox', 'switch'] as const) {
       for (let controllers = 1; controllers <= 6; controllers++) {
-        for (let played = 0; played <= 300; played += 7) {
+        for (let minutes = 15; minutes <= 300; minutes += 15) {
           const { totalCents } = calculateRate({
             consoleType,
             controllerCount: controllers,
-            playedMinutes: played,
-            contractedMinutes: null,
+            minutes,
             rates: ratesOf(consoleType),
           });
           expect(Number.isInteger(totalCents)).toBe(true);
@@ -229,8 +175,7 @@ describe('calculateRate · rendimiento (TW-103, RNF-01)', () => {
     calculateRate({
       consoleType: 'ps5',
       controllerCount: 6,
-      playedMinutes: 600,
-      contractedMinutes: null,
+      minutes: 600,
       rates,
     });
     expect(performance.now() - start).toBeLessThan(100);
@@ -243,8 +188,7 @@ describe('calculateRate · rendimiento (TW-103, RNF-01)', () => {
       calculateRate({
         consoleType: 'ps5',
         controllerCount: 1 + (i % 6),
-        playedMinutes: i % 300,
-        contractedMinutes: null,
+        minutes: 15 * (1 + (i % 20)),
         rates,
       });
     }

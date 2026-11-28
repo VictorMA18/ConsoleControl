@@ -32,8 +32,7 @@ export function estimateTotalCents(
   return calculateRate({
     consoleType,
     controllerCount,
-    playedMinutes: 0,
-    contractedMinutes: durationMs / 60_000,
+    minutes: durationMs / 60_000,
     rates,
   }).totalCents;
 }

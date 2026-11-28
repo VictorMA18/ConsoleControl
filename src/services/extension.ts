@@ -63,8 +63,7 @@ export function planExtension(
   const { totalCents } = calculateRate({
     consoleType: session.consoleType,
     controllerCount: session.controllerCount,
-    playedMinutes: 0,
-    contractedMinutes: durationMs / 60_000,
+    minutes: durationMs / 60_000,
     rates: session.rateSnapshot,
   });
   return { ok: true, minutes, durationMs, endsAt: session.startedAt + durationMs, totalCents };
