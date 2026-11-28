@@ -2,10 +2,10 @@
 
 Lo ejecuta VN en el celular, una sola vez, al final del sprint.
 
-- [ ] Con una sesión en marcha, cambiar un mando no reinicia el cronómetro.
-- [ ] El mando cambiado aparece como defectuoso en el semáforo de salud.
-- [ ] El mando nuevo ya no aparece como disponible.
-- [ ] No deja elegir un mando que no esté operativo.
+- [x] Con una sesión en marcha, cambiar un mando no reinicia el cronómetro.
+- [x] El mando cambiado aparece como defectuoso en el semáforo de salud.
+- [x] El mando nuevo ya no aparece como disponible.
+- [x] No deja elegir un mando que no esté operativo.
 
 ## Antes de empezar
 
