@@ -126,7 +126,7 @@ Regla de dependencias: la Interfaz usa la Lógica, la Lógica usa el Acceso a da
 ## 10. Observaciones y decisiones abiertas
 
 - **O1 (usuarios).** El MVP no tiene login ni roles: el cliente es una persona mayor de edad que opera el ciber directamente. Puede cambiar después (PIN local o Supabase Auth). No agregues columnas ni pantallas de usuario ahora, pero no acoples la lógica a la idea de un único usuario (por ejemplo, no uses datos globales sueltos para identificar al operador). Ver [ADR 0009](docs/adr/0009-sin-login-en-el-mvp.md).
-- Historias del Sprint 4 (HU-011 y HU-013): instrucciones por entregar.
+- Sprint 4 (HU-011, HU-013, HU-015 y HU-016) cerrado; sigue la Fase 4 ([`docs/roadmap/fase-4.md`](docs/roadmap/fase-4.md)).
 - Ideas de interfaz sin planificar (React Native Reusables, colores HSL): [`docs/roadmap/mejoras-pendientes.md`](docs/roadmap/mejoras-pendientes.md).
 
 ## 11. Cómo mantener este archivo
