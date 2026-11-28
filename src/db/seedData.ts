@@ -146,6 +146,45 @@ export const seedControllers: NewController[] = [
   },
 ];
 
+// DATOS DE EJEMPLO, REEMPLAZAR POR EL CATÁLOGO REAL (HU-016). No son el inventario de juegos del
+// local: solo sirven para probar el buscador. consoleIds son consolas de seedConsoles.
+export const seedGames: { id: string; name: string; consoleIds: string[] }[] = [
+  {
+    id: 'a1d0c3f2-5b1e-4c7a-9f10-2d3e4b5a6c01',
+    name: 'EA Sports FC 25',
+    consoleIds: [
+      '9be9a615-3d18-4f92-a2fe-bfef68268278',
+      '551f976b-9f52-4e32-9db4-a2c938431f4f',
+      '95bce93b-3e0a-401d-b7a6-65ae769ece61',
+    ],
+  },
+  {
+    id: 'a1d0c3f2-5b1e-4c7a-9f10-2d3e4b5a6c02',
+    name: 'Mortal Kombat 1',
+    consoleIds: ['551f976b-9f52-4e32-9db4-a2c938431f4f', '95bce93b-3e0a-401d-b7a6-65ae769ece61'],
+  },
+  {
+    id: 'a1d0c3f2-5b1e-4c7a-9f10-2d3e4b5a6c03',
+    name: 'God of War Ragnarök',
+    consoleIds: ['9be9a615-3d18-4f92-a2fe-bfef68268278', '551f976b-9f52-4e32-9db4-a2c938431f4f'],
+  },
+  {
+    id: 'a1d0c3f2-5b1e-4c7a-9f10-2d3e4b5a6c04',
+    name: 'Forza Horizon 5',
+    consoleIds: ['95bce93b-3e0a-401d-b7a6-65ae769ece61'],
+  },
+  {
+    id: 'a1d0c3f2-5b1e-4c7a-9f10-2d3e4b5a6c05',
+    name: 'Mario Kart 8 Deluxe',
+    consoleIds: ['fb64a232-3044-4929-99c9-8a0c7203cdac'],
+  },
+  {
+    id: 'a1d0c3f2-5b1e-4c7a-9f10-2d3e4b5a6c06',
+    name: 'Pokémon Escarlata',
+    consoleIds: ['fb64a232-3044-4929-99c9-8a0c7203cdac'],
+  },
+];
+
 // priceCents: precio del bloque con un mando.
 // extraControllerCents: recargo del bloque por cada mando desde el segundo (RN-01).
 export const seedRates: NewRate[] = [
