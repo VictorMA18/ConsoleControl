@@ -5,6 +5,9 @@ import {
   getAuditPayments,
   getClosedShifts,
   getOpenShift,
+  getShiftById,
+  getShiftDebtPayments,
+  getShiftSales,
   getShiftCustomerPayments,
   getShiftPayments,
 } from '../db/repositories/shiftRepository';
@@ -30,6 +33,24 @@ export async function getShiftOverview(): Promise<ShiftOverview> {
 
 export async function listClosedShifts(): Promise<Shift[]> {
   return getClosedShifts();
+}
+
+export type ShiftDetail = {
+  shift: Shift;
+  payments: Awaited<ReturnType<typeof getShiftSales>>;
+  customerPayments: Awaited<ReturnType<typeof getShiftDebtPayments>>;
+};
+
+// Un turno con sus cobros y abonos, para consultarlo después del cierre (HU-007).
+export async function getShiftDetail(id: string): Promise<ShiftDetail | null> {
+  const shift = await getShiftById(id);
+  return shift
+    ? {
+        shift,
+        payments: await getShiftSales(id),
+        customerPayments: await getShiftDebtPayments(id),
+      }
+    : null;
 }
 
 const countedSchema = z.number().int().min(0);

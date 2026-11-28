@@ -1,13 +1,11 @@
 import {
   Banknote,
-  CircleAlert,
-  CircleCheck,
+  ChevronRight,
   History,
   Lock,
   NotebookPen,
   Smartphone,
   Users,
-  TriangleAlert,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -16,6 +14,7 @@ import { View } from 'react-native';
 
 import { ConfirmDialog } from '../../src/components/ConfirmDialog';
 import { FormScrollView } from '../../src/components/FormScrollView';
+import { PressableScale } from '../../src/components/PressableScale';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Section } from '../../src/components/Section';
 import { StateView } from '../../src/components/StateView';
@@ -30,31 +29,10 @@ import { auditEntries, calculateBalance } from '../../src/services/balance';
 import { DEFAULT_SETTINGS } from '../../src/services/settings';
 import { parseTendered } from '../../src/services/change';
 import { cn } from '../../src/utils/cn';
+import { formatDateTime, formatTime } from '../../src/utils/formatDateTime';
 import { formatMoney, formatSignedMoney } from '../../src/utils/formatMoney';
 import { PAYMENT_METHOD_LABELS } from '../../src/utils/paymentLabels';
-
-const BALANCE_LABELS = {
-  conforme: 'Conforme',
-  faltante: 'Faltante',
-  sobrante: 'Sobrante',
-} as const;
-const BALANCE_LOOK = {
-  conforme: {
-    box: 'bg-available-soft',
-    tone: 'text-available-tone',
-    icon: CircleCheck,
-  },
-  faltante: {
-    box: 'bg-playing-soft',
-    tone: 'text-playing-tone',
-    icon: TriangleAlert,
-  },
-  sobrante: {
-    box: 'bg-warning-soft',
-    tone: 'text-warning-tone',
-    icon: CircleAlert,
-  },
-} as const;
+import { BALANCE_LABELS, BALANCE_LOOK } from '../../src/utils/shiftBalance';
 
 // Una fila por método de pago: ícono, nombre, monto y qué porcentaje del turno representa.
 function MethodRow({
@@ -95,15 +73,6 @@ function MethodRow({
       </Text>
     </View>
   );
-}
-
-function formatTime(timestamp: number): string {
-  return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatDateTime(timestamp: number): string {
-  const date = new Date(timestamp);
-  return `${date.toLocaleDateString([], { day: '2-digit', month: 'short' })} · ${formatTime(timestamp)}`;
 }
 
 // Caja y finanzas (HU-007, CU-003): lo cobrado en el turno separado por método, el efectivo
@@ -202,13 +171,28 @@ export default function CashScreen() {
               totalCents={balance.totalCents}
               testID="total-digital"
             />
-            <MethodRow
-              icon={NotebookPen}
-              label="Fiado"
-              cents={balance.creditCents}
-              totalCents={balance.totalCents}
-              testID="total-fiado"
-            />
+            <View className="h-px bg-border" />
+            <View className="flex-row items-center gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-secondary">
+                <Icon as={NotebookPen} size={20} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-base font-bold">Fiado</Text>
+                <Text className="text-xs font-semibold text-muted-foreground">
+                  Por cobrar, no entra en el total
+                </Text>
+              </View>
+              <Text
+                testID="total-fiado"
+                className={cn(
+                  'text-lg font-extrabold',
+                  balance.creditCents === 0 && 'text-muted-foreground',
+                )}
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
+                {formatMoney(balance.creditCents)}
+              </Text>
+            </View>
           </View>
         ) : (
           <View className="items-center gap-3 rounded-3xl border border-dashed border-border p-8">
@@ -306,11 +290,14 @@ export default function CashScreen() {
           {closedShifts && closedShifts.length > 0 ? (
             closedShifts.map((shift, index) => {
               const shiftLook = BALANCE_LOOK[shift.balance ?? 'conforme'];
-              const total =
-                (shift.cashCents ?? 0) + (shift.digitalCents ?? 0) + (shift.creditCents ?? 0);
+              const total = (shift.cashCents ?? 0) + (shift.digitalCents ?? 0);
               return (
-                <View
+                <PressableScale
                   key={shift.id}
+                  testID={`turno-${shift.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ver turno del ${formatDateTime(shift.closedAt ?? shift.openedAt)}`}
+                  onPress={once(() => router.push(`/turnos/${shift.id}`))}
                   className={cn('gap-1 pt-3', index > 0 && 'border-t border-border')}
                 >
                   <View className="flex-row items-center gap-3">
@@ -324,6 +311,7 @@ export default function CashScreen() {
                     >
                       {formatMoney(total)}
                     </Text>
+                    <Icon as={ChevronRight} size={18} className="text-muted-foreground" />
                   </View>
                   <View className="flex-row items-center justify-between pl-[30px]">
                     <Text className="text-sm text-muted-foreground">
@@ -342,7 +330,7 @@ export default function CashScreen() {
                       </Text>
                     </View>
                   </View>
-                </View>
+                </PressableScale>
               );
             })
           ) : (

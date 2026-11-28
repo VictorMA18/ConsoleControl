@@ -40,3 +40,5 @@
 - RN-05: `src/db/shiftLock.ts` (`isShiftLocked`, `assertShiftEditable`) rechaza cambios a los registros de un turno cerrado, salvo `sync_status` y `updated_at`. `updateSession` lo aplica; `markPaymentsSynced` es la vía permitida para la sincronización.
 - Pantalla `app/caja/index.tsx` (enlace "Caja" en el muro) con la tarjeta del turno, efectivo contado, balance, auditoría, cierre con confirmación y la lista de turnos cerrados con su resumen. Sin barra de pestañas.
 - Por confirmar con VN: el criterio de "Conforme" y la apertura automática del turno.
+- **Total del turno (cambio pedido por VN, 28/11/2026):** es lo que entró (efectivo y Yape/Plin, con los abonos de fiados). El fiado se muestra aparte y no suma, para no contar dos veces una deuda y su abono.
+- **Detalle del turno cerrado:** al tocarlo en Caja, `app/turnos/[shiftId].tsx` muestra su resumen, el arqueo, cada cobro y cada abono, en solo lectura.

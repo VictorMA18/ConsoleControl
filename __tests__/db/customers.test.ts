@@ -11,7 +11,12 @@ import {
 } from '../../src/services/customerService';
 import { registerPayment } from '../../src/services/paymentService';
 import { endSessionForPayment, startSession } from '../../src/services/sessionService';
-import { closeCurrentShift, getShiftOverview } from '../../src/services/shiftService';
+import {
+  closeCurrentShift,
+  getShiftDetail,
+  getShiftOverview,
+  listClosedShifts,
+} from '../../src/services/shiftService';
 import { SYNC_TABLES } from '../../src/sync/types';
 
 jest.mock('expo-sqlite', () => jest.requireActual('../../jest/expoSqliteMock'));
@@ -132,6 +137,20 @@ describe('accounts receivable (HU-011)', () => {
       ok: true,
       balance: { cashCents: balanceCents, status: 'conforme' },
     });
+  });
+
+  it('shows the charges and debt payments of a closed shift', async () => {
+    const shifts = await listClosedShifts();
+    const details = await Promise.all(shifts.map((shift) => getShiftDetail(shift.id)));
+    const sales = details.flatMap((d) => d!.payments);
+    const debtPayments = details.flatMap((d) => d!.customerPayments);
+
+    expect(sales.find((p) => p.method === 'fiado')).toMatchObject({
+      customerName: 'Juan Pérez',
+      consoleName: expect.stringContaining('MAQ'),
+    });
+    expect(debtPayments.map((p) => p.customerName)).toEqual(['Juan Pérez', 'Juan Pérez']);
+    await expect(getShiftDetail('missing')).resolves.toBeNull();
   });
 
   it('shows the debts and payments of a customer', async () => {

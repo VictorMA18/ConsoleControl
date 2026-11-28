@@ -31,3 +31,4 @@
 - **Cliente obligatorio:** desde esta historia, cobrar con `fiado` exige elegir o crear al cliente.
 - **Límite de crédito:** S/ 5.00 (decisión de VN), leído de la configuración. Se aplica al cobrar con `fiado`: se rechaza si el saldo más el nuevo fiado supera el límite.
 - **Arqueo:** un abono entra en el turno abierto por su método y se suma a sus ingresos. Nunca en un turno cerrado (RN-05): si no hay uno abierto, se abre.
+- **Total del turno:** es lo que entró; el fiado se muestra aparte y no suma.

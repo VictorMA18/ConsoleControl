@@ -30,7 +30,18 @@ describe('calculateBalance (HU-007)', () => {
       cashCents: 1500,
       digitalCents: 1000,
       creditCents: 400,
-      totalCents: 2900,
+      totalCents: 2500,
+    });
+  });
+
+  it('el total es lo que entró: un fiado y su abono no se cuentan dos veces (HU-011)', () => {
+    const sale = { method: 'fiado', amountCents: 400 } as const;
+    const debtPayment = { method: 'efectivo', amountCents: 400 } as const;
+
+    expect(calculateBalance([sale], 0).totalCents).toBe(0);
+    expect(calculateBalance([sale, debtPayment], 400)).toMatchObject({
+      totalCents: 400,
+      creditCents: 400,
     });
   });
 

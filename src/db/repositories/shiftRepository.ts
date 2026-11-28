@@ -1,12 +1,15 @@
-import { and, desc, eq, isNotNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, isNotNull, or } from 'drizzle-orm';
 
 import { db } from '../client';
 import {
+  consoles,
   type CustomerPayment,
   customerPayments,
+  customers,
   type NewShift,
   payments,
   type Payment,
+  sessions,
   type Shift,
   shifts,
 } from '../schema';
@@ -72,5 +75,36 @@ export async function getClosedShifts(limit = 30): Promise<Shift[]> {
     .where(eq(shifts.status, 'cerrado'))
     .orderBy(desc(shifts.closedAt))
     .limit(limit)
+    .all();
+}
+
+export async function getShiftById(id: string): Promise<Shift | undefined> {
+  return db.select().from(shifts).where(eq(shifts.id, id)).get();
+}
+
+// Cobros de un turno con la consola de la sesión, para ver el detalle del turno.
+export async function getShiftSales(
+  shiftId: string,
+): Promise<(Payment & { consoleName: string })[]> {
+  return db
+    .select({ ...getTableColumns(payments), consoleName: consoles.name })
+    .from(payments)
+    .innerJoin(sessions, eq(payments.sessionId, sessions.id))
+    .innerJoin(consoles, eq(sessions.consoleId, consoles.id))
+    .where(eq(payments.shiftId, shiftId))
+    .orderBy(asc(payments.createdAt))
+    .all();
+}
+
+// Abonos de un turno con el nombre del cliente (HU-011).
+export async function getShiftDebtPayments(
+  shiftId: string,
+): Promise<(CustomerPayment & { customerName: string })[]> {
+  return db
+    .select({ ...getTableColumns(customerPayments), customerName: customers.name })
+    .from(customerPayments)
+    .innerJoin(customers, eq(customerPayments.customerId, customers.id))
+    .where(eq(customerPayments.shiftId, shiftId))
+    .orderBy(asc(customerPayments.createdAt))
     .all();
 }
