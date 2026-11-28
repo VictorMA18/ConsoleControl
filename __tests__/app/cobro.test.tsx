@@ -89,8 +89,11 @@ async function renderScreen() {
   );
 }
 
+// The first render of the suite is slow on a cold CI runner: wait longer than the default second.
+const findChangeButton = () => screen.findByTestId('cambiar-mando-c1', {}, { timeout: 4000 });
+
 async function chooseReplacement() {
-  await fireEvent.press(await screen.findByTestId('cambiar-mando-c1'));
+  await fireEvent.press(await findChangeButton());
   await fireEvent.press(screen.getByTestId('mando-nuevo-c2'));
 }
 
@@ -98,7 +101,7 @@ describe('controller replacement on the session screen (HU-015)', () => {
   it('lists only the free controllers of the console after "Cambiar mando"', async () => {
     await renderScreen();
 
-    await fireEvent.press(await screen.findByTestId('cambiar-mando-c1'));
+    await fireEvent.press(await findChangeButton());
 
     expect(screen.getByTestId('mando-nuevo-c2')).toBeTruthy();
     expect(screen.queryByTestId('mando-nuevo-c1')).toBeNull();
@@ -134,7 +137,7 @@ describe('controller replacement on the session screen (HU-015)', () => {
     jest.mocked(listSessionControllers).mockResolvedValue({ inUse: [lent], available: [] });
     await renderScreen();
 
-    await fireEvent.press(await screen.findByTestId('cambiar-mando-c1'));
+    await fireEvent.press(await findChangeButton());
 
     expect(screen.getByText('No hay mandos libres en esta consola.')).toBeTruthy();
   });
