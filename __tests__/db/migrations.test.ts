@@ -57,4 +57,31 @@ describe('migrations', () => {
     // 4 of the PS3 plus controllers 5 and 6 of the PS5 and of the Switch.
     expect(count(db, 'controllers')).toBe(8);
   });
+
+  // HU-013 (L27): S/ 1.00 per extra controller, without overwriting a price the owner edited.
+  it('set the extra controller charge to S/ 1.00 only where it still has its initial value', () => {
+    const flat = FILES.findIndex((file: string) => file.startsWith('0014_'));
+    const db = new DatabaseSync(':memory:');
+    migrate(db, FILES.slice(0, flat));
+    db.exec(
+      `insert into rates (id, console_type, block_minutes, price_cents, extra_controller_cents,
+         created_at, updated_at, sync_status)
+       values ('a', 'ps5', 60, 1000, 450, 0, 0, 'sincronizado'),
+              ('b', 'ps4', 120, 1300, 550, 0, 0, 'sincronizado'),
+              ('c', 'switch', 60, 800, 200, 0, 0, 'sincronizado')`,
+    );
+
+    migrate(db, FILES.slice(flat));
+
+    const row = (id: string) =>
+      db
+        .prepare(
+          `select extra_controller_cents as cents, sync_status as sync from rates where id = ?`,
+        )
+        .get(id);
+    expect(row('a')).toEqual({ cents: 100, sync: 'pendiente' });
+    expect(row('b')).toEqual({ cents: 100, sync: 'pendiente' });
+    // Edited on the phone (initial value was 350): kept as it was.
+    expect(row('c')).toEqual({ cents: 200, sync: 'sincronizado' });
+  });
 });

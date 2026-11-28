@@ -13,66 +13,72 @@ export const TOLERANCE_MINUTES = 5;
 export const DISCOUNT_FROM_CONTROLLER = 4;
 export const DISCOUNTED_CONSOLE_TYPES: readonly ConsoleType[] = ['switch', 'ps5'];
 
-// Divide los minutos contratados en bloques con precio: primero 2 horas, luego 1 hora y el resto
-// (15, 30 o 45). Por ejemplo, 105 = 60 + 45 y 135 = 120 + 15.
-export function splitIntoPricedBlocks(minutes: number): number[] {
-  const parts: number[] = [];
-  let rest = minutes;
-  while (rest >= 120) {
-    parts.push(120);
-    rest -= 120;
-  }
-  if (rest >= 60) {
-    parts.push(60);
-    rest -= 60;
-  }
-  if (rest > 0) {
-    parts.push(rest);
-  }
-  return parts;
-}
-
 // 70 % del precio normal, redondeado hacia abajo a S/ 0.10, con aritmética entera.
 export function discountedExtraCents(extraControllerCents: number): number {
   return Math.floor((extraControllerCents * 7) / 100) * 10;
 }
 
+// Recargo por los mandos extra (RN-01): un monto fijo por cada mando desde el segundo, una sola vez
+// por sesión, sin importar el tiempo (HU-013, L26), con el descuento desde el 4.º en Switch y PS5.
+export function extraControllersCents(
+  consoleType: ConsoleType,
+  controllerCount: number,
+  extraControllerCents: number,
+): number {
+  const hasDiscount = DISCOUNTED_CONSOLE_TYPES.includes(consoleType);
+  let cents = 0;
+  for (let controller = 2; controller <= controllerCount; controller++) {
+    cents +=
+      hasDiscount && controller >= DISCOUNT_FROM_CONTROLLER
+        ? discountedExtraCents(extraControllerCents)
+        : extraControllerCents;
+  }
+  return cents;
+}
+
+// Fila de la hora del tarifario: su precio y el recargo por mando son lo único que cuenta desde
+// HU-013 (L24). Las filas de 15, 30, 45 y 120 minutos quedan en la tabla sin uso.
+export function hourRateOf(consoleType: ConsoleType, rates: readonly RateBlock[]): RateBlock {
+  const hour = rates.find((rate) => rate.blockMinutes === 60);
+  if (!hour) {
+    throw new Error(`No hay precio por hora para ${consoleType}`);
+  }
+  return hour;
+}
+
 export type CalculateRateInput = {
   consoleType: ConsoleType;
   controllerCount: number;
-  // Tiempo contratado: 30, 60 o 120 y sus sumas por extensiones.
+  // Minutos a cobrar: los contratados (30, 60, 120 y sus sumas por extensiones) o los jugados.
   minutes: number;
   rates: readonly RateBlock[];
 };
 
 export type RateCalculation = {
-  blocks: number[];
+  // Precio por hora × minutos ÷ 60, redondeado hacia arriba a S/ 0.10.
+  timeCents: number;
+  // Recargo fijo de los mandos extra.
+  extrasCents: number;
   totalCents: number;
 };
 
-// calcularTarifa (TW-99). Precio de un tiempo contratado. Por cada bloque: precio de la consola +
-// un recargo por cada mando desde el segundo (RN-01, TW-100), con descuento desde el 4.º en Switch
-// y PS5.
+// calcularTarifa (TW-99), regla de HU-013 (L24-L27): el tiempo sale del precio por hora y los
+// mandos extra suman un recargo fijo por sesión.
 export function calculateRate(input: CalculateRateInput): RateCalculation {
-  const blocks = splitIntoPricedBlocks(input.minutes);
-  const hasDiscount = DISCOUNTED_CONSOLE_TYPES.includes(input.consoleType);
+  const hour = hourRateOf(input.consoleType, input.rates);
+  const timeCents = proRatedCents(hour.priceCents, input.minutes);
+  const extrasCents = extraControllersCents(
+    input.consoleType,
+    input.controllerCount,
+    hour.extraControllerCents,
+  );
+  return { timeCents, extrasCents, totalCents: timeCents + extrasCents };
+}
 
-  let totalCents = 0;
-  for (const minutes of blocks) {
-    const rate = input.rates.find((r) => r.blockMinutes === minutes);
-    if (!rate) {
-      throw new Error(`No hay tarifa de ${minutes} min para ${input.consoleType}`);
-    }
-    totalCents += rate.priceCents;
-    for (let controller = 2; controller <= input.controllerCount; controller++) {
-      totalCents +=
-        hasDiscount && controller >= DISCOUNT_FROM_CONTROLLER
-          ? discountedExtraCents(rate.extraControllerCents)
-          : rate.extraControllerCents;
-    }
-  }
-
-  return { blocks, totalCents };
+// Precio aproximado de un minuto, para mostrarlo en «Nueva sesión» (L26). No se cobra así: el
+// redondeo a S/ 0.10 es sobre el total.
+export function perMinuteCents(hourCents: number): number {
+  return Math.round(hourCents / 60);
 }
 
 // Cobro por tiempo jugado (regla de VN, 19/11/2026; también en tiempo libre desde el 28/11/2026):

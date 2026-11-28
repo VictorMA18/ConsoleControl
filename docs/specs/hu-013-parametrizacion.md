@@ -20,19 +20,19 @@
 
 Reemplazan las reglas propuestas en las instrucciones del sprint.
 
-| Regla                        | Decisión                   |
-| ---------------------------- | -------------------------- |
-| Precios por consola y bloque | Editables, mayores que 0   |
-| Recargo por mando adicional  | Editable, 0 o más          |
-| Límite de crédito (HU-011)   | Editable, inicial S/ 5.00  |
-| Umbral de descuadre          | Editable, inicial S/ 2.00  |
-| Umbral de limpieza           | Editable, inicial 150 h    |
-| Umbral de pasta térmica      | Editable, inicial 500 h    |
-| Aviso previo                 | Fijo: 5 minutos            |
-| Tolerancia de tiempo fijo    | Fija: 5 minutos            |
-| Descuento de grupo           | Fijo                       |
-| Gracia y fracción de 15 min  | Se eliminan                |
-| PIN                          | 3 intentos fallidos y 30 s |
+| Regla                       | Decisión                                                               |
+| --------------------------- | ---------------------------------------------------------------------- |
+| Precio por hora por consola | Editable, mayor que 0; 30 min, 2 h y por minuto salen de la hora (L24) |
+| Recargo por mando adicional | Fijo por sesión, editable, 0 o más; inicial S/ 1.00 (L26-L27)          |
+| Límite de crédito (HU-011)  | Editable, inicial S/ 5.00                                              |
+| Umbral de descuadre         | Editable, inicial S/ 2.00                                              |
+| Umbral de limpieza          | Editable, inicial 150 h                                                |
+| Umbral de pasta térmica     | Editable, inicial 500 h                                                |
+| Aviso previo                | Fijo: 5 minutos                                                        |
+| Tolerancia de tiempo fijo   | Fija: 5 minutos                                                        |
+| Descuento de grupo          | Fijo                                                                   |
+| Gracia y fracción de 15 min | Se eliminan                                                            |
+| PIN                         | 3 intentos fallidos y 30 s                                             |
 
 El margen de cortesía del enunciado desaparece: el tiempo libre se cobra por minuto jugado (RN-03, [tarifario](../architecture/tarifario.md)).
 

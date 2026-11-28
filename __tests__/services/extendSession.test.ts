@@ -26,11 +26,10 @@ const session: ExtendableSession = {
 
 describe('HU-009 · extensión de tiempo', () => {
   it.each([
-    // PS3, 1 h contratada: 90 min = 60 + 30 → 5.00 + 2.50; 120 min = bloque de 2 h → 9.00;
-    // 180 min = 120 + 60 → 9.00 + 5.00.
+    // PS3 a S/ 5.00 la hora (HU-013, L24): el monto es hora × minutos ÷ 60.
     [30, 90, 750],
-    [60, 120, 900],
-    [120, 180, 1400],
+    [60, 120, 1000],
+    [120, 180, 1500],
   ])('añadir %i minutos mueve el vencimiento y recalcula el monto', (minutes, total, cents) => {
     const plan = planExtension(session, minutes, START + 40 * MINUTE);
 
@@ -41,6 +40,12 @@ describe('HU-009 · extensión de tiempo', () => {
       endsAt: START + total * MINUTE,
       totalCents: cents,
     });
+  });
+
+  it('el recargo por mando extra no crece al extender (L26)', () => {
+    const plan = planExtension({ ...session, controllerCount: 3 }, 60, START + 40 * MINUTE);
+
+    expect(plan).toMatchObject({ ok: true, totalCents: 1000 + 2 * 100 });
   });
 
   it.each([15, 45])('rechaza un bloque de %i minutos (solo 30 min, 1 h o 2 h)', (minutes) => {

@@ -4,7 +4,7 @@ import { calculateSettlement, type SettlementInput } from '../../src/services/se
 
 // Tarifas de la propia prueba, no las del seed: las cuentas no dependen de datos que cambien.
 // Precios en céntimos: 15 min S/ 2.00, 30 min S/ 3.50, 45 min S/ 5.00, 60 min S/ 6.00, 120 min S/ 10.00;
-// cada mando extra cuesta S/ 1.00 por bloque.
+// cada mando extra suma S/ 1.00 fijo por sesión (HU-013, L26). Solo cuenta la fila de la hora.
 const RATES: RateBlock[] = [
   [15, 200],
   [30, 350],
@@ -46,10 +46,24 @@ describe('calculateSettlement (HU-005) · tiempo fijo cobrado por tiempo jugado'
   });
 
   it('redondea hacia arriba a S/ 0.10, sin céntimos sueltos', () => {
-    // 3 mandos: 6.00 + 2 × 1.00 = S/ 8.00 la hora; 37 min = 4.9333 → S/ 5.00.
-    const result = settle({ controllerCount: 3, playedMs: 37 * MINUTE });
-    expect(result.totalCents).toBe(500);
+    // 6.00 × 37 ÷ 60 = 3.70; un mando extra suma S/ 1.00 fijo: S/ 4.70.
+    const result = settle({ controllerCount: 2, playedMs: 37 * MINUTE });
+    expect(result.totalCents).toBe(470);
     expect(result.totalCents % 10).toBe(0);
+  });
+
+  it('el recargo por mando extra es fijo: no crece con los minutos (L26)', () => {
+    // 3 mandos: S/ 2.00 de recargo con 20 min y con 1 h.
+    expect(settle({ controllerCount: 3, playedMs: 20 * MINUTE }).totalCents).toBe(200 + 200);
+    expect(settle({ controllerCount: 3, playedMs: 60 * MINUTE }).totalCents).toBe(600 + 200);
+  });
+
+  it('el recargo va en la parte contratada; la penalidad es solo el tiempo de más', () => {
+    // 2 mandos, 1 h contratada y 68 min jugados: 6.80 + 1.00.
+    const result = settle({ controllerCount: 2, playedMs: 68 * MINUTE });
+    expect(result.baseCents).toBe(700);
+    expect(result.penaltyCents).toBe(80);
+    expect(result.totalCents).toBe(780);
   });
 
   it('un segundo más ya cuenta como minuto', () => {
@@ -108,8 +122,8 @@ describe('calculateSettlement (HU-005) · tiempo libre cobrado por minuto', () =
     expect(result.totalCents).toBe(cents);
   });
 
-  it('usa el precio de la hora con sus mandos y el descuento de grupo', () => {
-    // Switch, 5 mandos: 8.00 + 2 × 3.50 + 2 × 2.40 = S/ 19.80 la hora; 30 min = S/ 9.90.
+  it('suma el recargo fijo por mando con el descuento de grupo', () => {
+    // Switch, 5 mandos, 30 min: 8.00 × 30 ÷ 60 = 4.00, + 2 × 1.00 + 2 × 0.70 = S/ 7.40.
     const rates = seedRates.filter((rate) => rate.consoleType === 'switch');
     const result = settle({
       consoleType: 'switch',
@@ -118,7 +132,7 @@ describe('calculateSettlement (HU-005) · tiempo libre cobrado por minuto', () =
       playedMs: 30 * MINUTE,
       rates,
     });
-    expect(result.totalCents).toBe(990);
+    expect(result.totalCents).toBe(740);
   });
 
   it('cobra como mínimo un minuto', () => {
