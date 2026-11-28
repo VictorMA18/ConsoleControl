@@ -1,0 +1,60 @@
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
+
+// Runs the real .sql files on SQLite the way the app does: foreign keys on and every pending
+// migration inside one transaction.
+const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+
+const DIR = join(__dirname, '../../src/db/migrations');
+const FILES = readdirSync(DIR)
+  .filter((file) => file.endsWith('.sql'))
+  .sort();
+
+type Db = InstanceType<typeof DatabaseSync>;
+
+function migrate(db: Db, files: string[]) {
+  db.exec('PRAGMA foreign_keys = ON; BEGIN');
+  for (const file of files) {
+    for (const statement of readFileSync(join(DIR, file), 'utf8').split(
+      '--> statement-breakpoint',
+    )) {
+      db.exec(statement);
+    }
+  }
+  db.exec('COMMIT');
+}
+
+const count = (db: Db, table: string) =>
+  db.prepare(`select count(*) as total from ${table}`).get()?.total;
+
+const beforeRestore = FILES.findIndex((file) => file.startsWith('0009_'));
+const PS5 = '551f976b-9f52-4e32-9db4-a2c938431f4f';
+const SWITCH = 'fb64a232-3044-4929-99c9-8a0c7203cdac';
+const PS3 = '2c26a7b0-b208-44c7-b905-8de14c44db65';
+
+describe('migrations', () => {
+  it('run on an empty database and leave the inventory for the seed to load', () => {
+    const db = new DatabaseSync(':memory:');
+
+    migrate(db, FILES);
+
+    expect(count(db, 'consoles')).toBe(0);
+    expect(count(db, 'controllers')).toBe(0);
+    expect(count(db, 'rates')).toBe(0);
+  });
+
+  it('still add the missing PS3 and extra controllers to an installed database', () => {
+    const db = new DatabaseSync(':memory:');
+    migrate(db, FILES.slice(0, beforeRestore));
+    db.exec(
+      `insert into consoles (id, name, console_type, created_at, updated_at)
+       values ('${PS5}', 'MAQ #3', 'ps5', 0, 0), ('${SWITCH}', 'MAQ #5', 'switch', 0, 0)`,
+    );
+
+    migrate(db, FILES.slice(beforeRestore));
+
+    expect(db.prepare(`select name from consoles where id = '${PS3}'`).get()?.name).toBe('MAQ #1');
+    // 4 of the PS3 plus controllers 5 and 6 of the PS5 and of the Switch.
+    expect(count(db, 'controllers')).toBe(8);
+  });
+});
