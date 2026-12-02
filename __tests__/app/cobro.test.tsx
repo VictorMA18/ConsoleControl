@@ -79,7 +79,9 @@ const free = controller('c2', 'Mando 2', 'operativo');
 let client: QueryClient;
 
 beforeEach(() => {
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: 0 } },
+  });
   jest.mocked(getSessionDetail).mockResolvedValue(session);
   jest.mocked(listSessionControllers).mockResolvedValue({ inUse: [lent], available: [free] });
   jest.mocked(replaceController).mockReset().mockResolvedValue({ ok: true });

@@ -33,7 +33,9 @@ let client: QueryClient;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: 0 } },
+  });
   jest.mocked(listCatalog).mockResolvedValue([forza, mario]);
   jest.mocked(listConsoles).mockResolvedValue([
     {
