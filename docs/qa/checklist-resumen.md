@@ -50,3 +50,10 @@ Las casillas empiezan vacías.
 - [x] Avisos (T13): con el aviso de «Tiempo cumplido» o «Por terminar», al desplazar el muro las tarjetas no quedan pegadas al borde del aviso.
 - [x] Catálogo (T18): «Gestionar juegos» es un botón oscuro con texto claro, siempre visible abajo aunque se desplace la lista.
 - [x] Catálogo (T19): no aparece «Ejemplo» en ningún juego ni el aviso de datos de ejemplo en Gestionar juegos.
+
+# Tercera pasada: catálogo y grilla del mapa (T20 y T21)
+
+Las casillas empiezan vacías.
+
+- [ ] Catálogo (T20): al abrirlo, la pantalla aparece sin demora y la lista se desplaza fluida hasta el último juego; el buscador sigue filtrando al escribir.
+- [ ] Mapa (T21): las celdas forman una grilla de 5 columnas del mismo ancho, también en la última fila; la leyenda está en 2 columnas alineadas, con el número a la derecha.

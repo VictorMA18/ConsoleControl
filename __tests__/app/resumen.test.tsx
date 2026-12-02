@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import SummaryScreen from '../../app/(tabs)/resumen';
 
@@ -178,6 +178,30 @@ describe('Resumen (S5)', () => {
     expect(screen.getByTestId('leyenda-en_juego')).toHaveTextContent('En juego1');
     expect(screen.getByTestId('leyenda-por_cobrar')).toHaveTextContent('Por cobrar1');
     expect(screen.getByTestId('leyenda-averiado')).toHaveTextContent('Averiada0');
+  });
+
+  // T21 (Fase 4): VN asked for a grid so the block looks professional and clear. Every row has five
+  // equal columns (the last one is filled with empty cells, so it does not stretch) and the legend
+  // has two aligned columns.
+  it('lays the cells in rows of five equal columns, the last row filled with empty cells', async () => {
+    await render(<SummaryScreen />);
+
+    const rows = screen.getAllByTestId(/^mapa-fila-/);
+    expect(rows).toHaveLength(1);
+    expect(
+      within(rows[0]).getAllByTestId(/^mapa-(c\d+|vacia-\d+)$/, { includeHiddenElements: true }),
+    ).toHaveLength(5);
+    expect(
+      within(rows[0]).getAllByTestId(/^mapa-vacia-/, { includeHiddenElements: true }),
+    ).toHaveLength(1);
+  });
+
+  it('lays the legend in two columns', async () => {
+    await render(<SummaryScreen />);
+
+    const rows = screen.getAllByTestId(/^leyenda-fila-/);
+    expect(rows).toHaveLength(4);
+    expect(within(rows[0]).getAllByTestId(/^leyenda-(?!fila)/)).toHaveLength(2);
   });
 
   it('shows the health of consoles and controllers as two bars with their counts', async () => {
