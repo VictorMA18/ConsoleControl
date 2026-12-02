@@ -14,7 +14,7 @@ export type ConsoleMapItem = {
 type MapConsole = { id: string; name: string; status: ConsoleStatus };
 type MapSession = AlertableSession & { id: string; consoleId: string };
 
-// «Mapa del local» de la pestaña Resumen (T14): cada consola, en el orden del muro, con el mismo
+// «Estado de las consolas» de la pestaña Resumen (T14): cada consola, en el orden del muro, con el mismo
 // estado que su tarjeta y la sesión que tiene, si tiene.
 export function getConsoleMap(
   consoles: readonly MapConsole[],

@@ -30,7 +30,7 @@ function toRows<T>(list: readonly T[], size: number): (T | null)[][] {
   return rows;
 }
 
-// «Mapa del local» (T14, elegido por VN): una celda por consola, en el orden del muro, con el color,
+// «Estado de las consolas» (T14 y T21, elegido por VN; antes «Mapa del local»): una celda por consola, en el orden del muro, con el color,
 // el ícono y el número de su estado; tocarla abre lo mismo que su tarjeta. Debajo, la leyenda con
 // el conteo de cada estado, para no depender solo del color. Grilla (T21): filas de 5 columnas
 // iguales y la leyenda en 2 columnas alineadas, con el número a la derecha.

@@ -93,7 +93,7 @@ describe('Resumen (S5)', () => {
       'Resumen',
       'Necesita atención',
       'Dinero del turno',
-      'Mapa del local',
+      'Estado de las consolas',
       'Salud y mantenimiento',
     ]);
   });
@@ -151,7 +151,7 @@ describe('Resumen (S5)', () => {
     expect(mockPush).toHaveBeenCalledWith(route);
   });
 
-  // T14 (Fase 4): «Mapa del local», one cell per console, chosen by VN.
+  // T14 and T21 (Fase 4): «Estado de las consolas» (formerly «Mapa del local»), one cell per console.
   it('shows a cell per console with its number and its state in the label', async () => {
     await render(<SummaryScreen />);
 

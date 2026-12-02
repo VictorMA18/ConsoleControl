@@ -24,7 +24,7 @@ import { cn } from '../../src/utils/cn';
 import { formatMoney } from '../../src/utils/formatMoney';
 
 // Resumen del local, ordenado por urgencia (S5 de la Fase 4): primero lo que pide atención, luego
-// el dinero del turno, el mapa del local (cada consola con su estado) y la salud de los equipos. Cada bloque lleva
+// el dinero del turno, el estado de las consolas (una celda por consola) y la salud de los equipos. Cada bloque lleva
 // a la pestaña donde se resuelve.
 export default function SummaryScreen() {
   const router = useRouter();
@@ -104,7 +104,7 @@ export default function SummaryScreen() {
           </View>
         </Block>
 
-        <Block title="Mapa del local">
+        <Block title="Estado de las consolas">
           <ConsoleMap items={consoleMap} onOpen={openConsole} />
         </Block>
 

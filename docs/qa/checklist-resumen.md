@@ -56,4 +56,4 @@ Las casillas empiezan vacías.
 Las casillas empiezan vacías.
 
 - [ ] Catálogo (T20): al abrirlo, la pantalla aparece sin demora y la lista se desplaza fluida hasta el último juego; el buscador sigue filtrando al escribir.
-- [ ] Mapa (T21): las celdas forman una grilla de 5 columnas del mismo ancho, también en la última fila; la leyenda está en 2 columnas alineadas, con el número a la derecha.
+- [ ] Estado de las consolas (T21): el bloque que antes se llamaba «Mapa del local» tiene el nombre nuevo; las celdas forman una grilla de 5 columnas del mismo ancho, también en la última fila; la leyenda está en 2 columnas alineadas, con el número a la derecha.
