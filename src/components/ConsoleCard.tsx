@@ -1,4 +1,5 @@
 import { Clock3, Coins, Gamepad2, Hourglass } from 'lucide-react-native';
+import { memo } from 'react';
 import { View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
@@ -47,7 +48,14 @@ const IDLE_TIME = '00:00:00';
 
 // Tarjeta de una consola del muro (T07, T11), con el diseño de VN (ADR 0014): franja con el
 // estado, plataforma y nombre, cronómetro y, a la derecha, mandos, tiempo y dinero.
-export function ConsoleCard({ console, session, hourCents, onPress }: Props) {
+// memo: el muro se vuelve a dibujar cuando cambian sus datos, y una tarjeta libre solo cuando
+// cambian los suyos (T15). Las ocupadas se actualizan cada segundo con su propio cronómetro.
+export const ConsoleCard = memo(function ConsoleCard({
+  console,
+  session,
+  hourCents,
+  onPress,
+}: Props) {
   if (session) {
     return <BusyConsoleCard console={console} session={session} onPress={onPress} />;
   }
@@ -79,7 +87,7 @@ export function ConsoleCard({ console, session, hourCents, onPress }: Props) {
       }
     />
   );
-}
+});
 
 // El cronómetro se recalcula cada segundo desde started_at (ADR 0003): solo para mostrar.
 function BusyConsoleCard({

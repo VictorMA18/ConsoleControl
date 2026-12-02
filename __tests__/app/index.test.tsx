@@ -41,6 +41,19 @@ jest.mock('../../src/services/sessionService', () => ({
   listHourlyPrices: jest.fn(async () => ({})),
 }));
 
+// Counts how many times each card draws its platform badge (one per card render), for T15.
+const mockBadgeRenders = jest.fn();
+jest.mock('../../src/components/PlatformBadge', () => {
+  const actual = jest.requireActual('../../src/components/PlatformBadge');
+  return {
+    ...actual,
+    PlatformBadge: (props: { consoleType: string }) => {
+      mockBadgeRenders(props.consoleType);
+      return actual.PlatformBadge(props);
+    },
+  };
+});
+
 const NOW = 1_760_000_000_000;
 
 function consoleRow(id: string, name: string, consoleType: ConsoleWithStock['consoleType']) {
@@ -217,6 +230,9 @@ describe('alerta de vencimiento en el muro (T16)', () => {
     expect(screen.getByLabelText('PS5 #1: faltan 5 minutos o menos')).toBeTruthy();
     expect(screen.getByTestId('ambar-titilante')).toBeTruthy();
     expect(vibrate).toHaveBeenCalledTimes(1);
+    // T13 (Fase 4): the notices keep a gap below them, so the cards do not touch their edge when
+    // the wall scrolls.
+    expect(screen.getByTestId('avisos-muro').props.className).toContain('pb-3');
 
     await act(async () => {
       jest.advanceTimersByTime(30_000);
@@ -225,5 +241,32 @@ describe('alerta de vencimiento en el muro (T16)', () => {
 
     await fireEvent.press(screen.getByTestId('aviso-alerta'));
     expect(screen.queryByTestId('aviso-alerta')).toBeNull();
+    expect(screen.queryByTestId('avisos-muro')).toBeNull();
+  });
+});
+
+// T15 (Fase 4): the whole wall used to redraw every second because the alert check used the clock
+// in the screen itself. Free cards have nothing that changes with time.
+describe('wall rendering (T15)', () => {
+  beforeEach(() => jest.useFakeTimers({ now: NOW }));
+  afterEach(() => jest.useRealTimers());
+
+  it('does not redraw the free cards every second', async () => {
+    await render(
+      <QueryClientProvider client={client}>
+        <ConsoleWallScreen />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('PS5 #1');
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+    mockBadgeRenders.mockClear();
+
+    await act(async () => {
+      jest.advanceTimersByTime(5_000);
+    });
+
+    expect(mockBadgeRenders).not.toHaveBeenCalled();
   });
 });

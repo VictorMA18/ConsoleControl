@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import { Info, Plus, Trash2 } from 'lucide-react-native';
+import { Pencil, Plus, Save, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
@@ -16,7 +16,7 @@ import { Button } from '../../src/components/ui/button';
 import { Icon } from '../../src/components/ui/icon';
 import { Input } from '../../src/components/ui/input';
 import { Text } from '../../src/components/ui/text';
-import { useAddGame, useCatalog, useRemoveGame } from '../../src/hooks/useCatalog';
+import { useAddGame, useCatalog, useEditGame, useRemoveGame } from '../../src/hooks/useCatalog';
 import { useConsoles } from '../../src/hooks/useConsoles';
 import { type GameInput, gameSchemaFor } from '../../src/schemas/game';
 import { searchGames } from '../../src/services/gameSearch';
@@ -24,31 +24,62 @@ import type { CatalogGame } from '../../src/services/gameService';
 import { cn } from '../../src/utils/cn';
 import { CONSOLE_TYPE_LABELS } from '../../src/utils/consoleLabels';
 
-// Gestión del catálogo (HU-016): agregar y quitar juegos y elegir en qué consolas están. La lista
-// y el alta van en vistas separadas para que cada una se vea sin desplazarse por la otra.
+// Gestión del catálogo (HU-016): agregar, editar (T23, Fase 4) y quitar juegos y elegir en qué
+// consolas están. La lista y el formulario van en vistas separadas para que cada uno se vea sin
+// desplazarse por el otro; el mismo formulario sirve para el alta y la edición.
 export default function CatalogAdminScreen() {
   const router = useRouter();
   const { data: catalog } = useCatalog();
   const { data: consoles } = useConsoles();
   const addGame = useAddGame();
+  const editGame = useEditGame();
   const removeGame = useRemoveGame();
   const [removing, setRemoving] = useState<CatalogGame | null>(null);
-  const [view, setView] = useState<'list' | 'add'>('list');
+  const [view, setView] = useState<'list' | 'add' | 'edit'>('list');
+  const [editing, setEditing] = useState<CatalogGame | null>(null);
   const [query, setQuery] = useState('');
   const [removeError, setRemoveError] = useState<string | null>(null);
   const total = catalog?.length ?? 0;
   const results = searchGames(query, catalog ?? []);
 
   const { control, handleSubmit, reset, setError, formState } = useForm<GameInput>({
-    resolver: zodResolver(gameSchemaFor((catalog ?? []).map((game) => game.name))),
+    // Al editar, el nombre propio del juego no cuenta como repetido.
+    resolver: zodResolver(
+      gameSchemaFor(
+        (catalog ?? []).filter((game) => game.id !== editing?.id).map((game) => game.name),
+      ),
+    ),
     defaultValues: { name: '', consoleIds: [] },
   });
 
+  const startAdd = () => {
+    setEditing(null);
+    reset({ name: '', consoleIds: [] });
+    setView('add');
+  };
+
+  const startEdit = (game: CatalogGame) => {
+    setEditing(game);
+    reset({ name: game.name, consoleIds: game.consoles.map((console) => console.id) });
+    setView('edit');
+  };
+
+  const backToList = () => {
+    setEditing(null);
+    reset({ name: '', consoleIds: [] });
+    setView('list');
+  };
+
+  const saving = addGame.isPending || editGame.isPending;
+
   const onSubmit = handleSubmit(async (input) => {
-    const result = await addGame.mutateAsync(input);
+    const result = editing
+      ? await editGame.mutateAsync({ id: editing.id, input })
+      : await addGame.mutateAsync(input);
     if (result.ok) {
-      reset();
-      // Vuelve a la lista mostrando el juego recién agregado.
+      setEditing(null);
+      reset({ name: '', consoleIds: [] });
+      // Vuelve a la lista mostrando el juego recién agregado o editado.
       setQuery(input.name);
       setView('list');
     } else {
@@ -60,19 +91,10 @@ export default function CatalogAdminScreen() {
     <View className="flex-1 bg-background">
       <ScreenHeader
         title="Gestionar juegos"
-        subtitle="Agregar y quitar del catálogo"
+        subtitle="Agregar, editar y quitar del catálogo"
         onBack={() => router.back()}
       />
       <FormScrollView insetBottom>
-        {catalog?.some((game) => game.isSample) ? (
-          <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-raised p-4">
-            <Icon as={Info} size={20} />
-            <Text className="flex-1 text-sm font-semibold">
-              Hay datos de ejemplo, reemplazar por el catálogo real.
-            </Text>
-          </View>
-        ) : null}
-
         <View className="flex-row gap-2">
           <View className="flex-1">
             <ChoiceButton
@@ -80,7 +102,7 @@ export default function CatalogAdminScreen() {
               label="En el catálogo"
               hint={`${total} ${total === 1 ? 'juego' : 'juegos'}`}
               selected={view === 'list'}
-              onPress={() => setView('list')}
+              onPress={backToList}
             />
           </View>
           <View className="flex-1">
@@ -89,13 +111,13 @@ export default function CatalogAdminScreen() {
               label="Agregar"
               hint="Juego nuevo"
               selected={view === 'add'}
-              onPress={() => setView('add')}
+              onPress={startAdd}
             />
           </View>
         </View>
 
-        {view === 'add' ? (
-          <Section title="Nuevo juego">
+        {view !== 'list' ? (
+          <Section title={editing ? 'Editar juego' : 'Nuevo juego'}>
             <Controller
               control={control}
               name="name"
@@ -144,15 +166,37 @@ export default function CatalogAdminScreen() {
             />
             <FieldError message={formState.errors.consoleIds?.message} />
 
-            <Button
-              testID="agregar-juego"
-              disabled={addGame.isPending}
-              onPress={() => onSubmit()}
-              className="h-14 rounded-2xl"
-            >
-              <Icon as={Plus} size={20} className="text-primary-foreground" />
-              <Text className="text-lg font-bold">Agregar juego</Text>
-            </Button>
+            {editing ? (
+              <>
+                <Button
+                  testID="guardar-juego"
+                  disabled={saving}
+                  onPress={() => onSubmit()}
+                  className="h-14 rounded-2xl"
+                >
+                  <Icon as={Save} size={20} className="text-primary-foreground" />
+                  <Text className="text-lg font-bold">Guardar cambios</Text>
+                </Button>
+                <Button
+                  testID="cancelar-edicion"
+                  variant="outline"
+                  onPress={backToList}
+                  className="h-14 rounded-2xl"
+                >
+                  <Text className="text-lg font-bold">Cancelar</Text>
+                </Button>
+              </>
+            ) : (
+              <Button
+                testID="agregar-juego"
+                disabled={saving}
+                onPress={() => onSubmit()}
+                className="h-14 rounded-2xl"
+              >
+                <Icon as={Plus} size={20} className="text-primary-foreground" />
+                <Text className="text-lg font-bold">Agregar juego</Text>
+              </Button>
+            )}
           </Section>
         ) : (
           <>
@@ -184,10 +228,20 @@ export default function CatalogAdminScreen() {
                         {game.name}
                       </Text>
                       <Text numberOfLines={1} className="text-sm text-muted-foreground">
-                        {game.isSample ? 'Ejemplo · ' : ''}
                         {game.consoles.map((console) => console.name).join(' · ')}
                       </Text>
                     </View>
+                    <Button
+                      testID={`editar-juego-${game.id}`}
+                      accessibilityLabel={`Editar ${game.name}`}
+                      variant="outline"
+                      onPress={() => startEdit(game)}
+                      className="h-11 px-3"
+                    >
+                      <Icon as={Pencil} size={18} className="text-foreground" />
+                      {/* El margen derecho evita que Android recorte la última letra. */}
+                      <Text className="pr-1 font-bold">Editar</Text>
+                    </Button>
                     <Button
                       testID={`quitar-juego-${game.id}`}
                       accessibilityLabel={`Quitar ${game.name}`}

@@ -15,8 +15,18 @@ describe('datos iniciales', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('incluye una consola de cada tipo con nombre único', () => {
-    expect(seedConsoles.map((c) => c.consoleType).sort()).toEqual([...CONSOLE_TYPES].sort());
+  // Fase 4 (S12): the original console of each type plus two more.
+  it('incluye tres consolas de cada tipo con nombre único', () => {
+    expect(seedConsoles.map((c) => c.consoleType).sort()).toEqual(
+      [...CONSOLE_TYPES, ...CONSOLE_TYPES, ...CONSOLE_TYPES].sort(),
+    );
+    expect(seedConsoles.slice(0, 5).map((c) => c.name)).toEqual([
+      'MAQ #1',
+      'MAQ #2',
+      'MAQ #3',
+      'MAQ #4',
+      'MAQ #5',
+    ]);
     const names = seedConsoles.map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
   });

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { addGame, listCatalog, removeGame } from '../services/gameService';
+import type { GameInput } from '../schemas/game';
+import { addGame, editGame, listCatalog, removeGame } from '../services/gameService';
 
 export const catalogQueryKey = ['catalog'] as const;
 
@@ -12,6 +13,14 @@ export function useAddGame() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: addGame,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: catalogQueryKey }),
+  });
+}
+
+export function useEditGame() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: GameInput }) => editGame(id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: catalogQueryKey }),
   });
 }

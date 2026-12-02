@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { LibraryBig } from 'lucide-react-native';
-import { useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Vibration, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
@@ -9,6 +9,7 @@ import { ConsoleCard } from '../../src/components/ConsoleCard';
 import { ConsoleSearch } from '../../src/components/ConsoleSearch';
 import { MaintenanceNotice } from '../../src/components/MaintenanceNotice';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { SessionAlertWatcher } from '../../src/components/SessionAlertWatcher';
 import { StateView } from '../../src/components/StateView';
 import { SyncIndicator } from '../../src/components/SyncIndicator';
 import { TypeFilter } from '../../src/components/TypeFilter';
@@ -19,7 +20,6 @@ import { useHourlyPrices } from '../../src/hooks/useHourlyPrices';
 import { useMaintenanceStatus } from '../../src/hooks/useMaintenance';
 import { usePendingSessions } from '../../src/hooks/usePendingSessions';
 import { usePressOnce } from '../../src/hooks/usePressOnce';
-import { useSessionAlerts } from '../../src/hooks/useSessionAlerts';
 import type { ConsoleWithStock } from '../../src/services/consoleService';
 import type { SessionAlert } from '../../src/services/sessionAlerts';
 import { matchesQuery, useWallFilterStore } from '../../src/stores/wallFilterStore';
@@ -43,10 +43,10 @@ export default function ConsoleWallScreen() {
   const [lastAlert, setLastAlert] = useState<SessionAlert | null>(null);
 
   // HU-004 (T16): cada alerta llega una sola vez por sesión; el celular vibra y queda el aviso.
-  useSessionAlerts((alert) => {
+  const onAlert = useCallback((alert: SessionAlert) => {
     Vibration.vibrate(ALERT_VIBRATION);
     setLastAlert(alert);
-  });
+  }, []);
   const consoleType = useWallFilterStore((s) => s.consoleType);
   const query = useWallFilterStore((s) => s.query);
   const visible = consoles?.filter(
@@ -56,7 +56,7 @@ export default function ConsoleWallScreen() {
   // Una consola con sesión abre su resumen de cobro (HU-005); una libre, el diálogo de inicio.
   // Un doble toque no abre dos veces la misma pantalla.
   const once = usePressOnce();
-  const openConsole = once((console: ConsoleWithStock) => {
+  const openConsoleNow = once((console: ConsoleWithStock) => {
     const session = sessionByConsole.get(console.id);
     if (session) {
       router.push({ pathname: '/cobro/[sessionId]', params: { sessionId: session.id } });
@@ -64,9 +64,20 @@ export default function ConsoleWallScreen() {
       router.push({ pathname: '/sesion/[consoleId]', params: { consoleId: console.id } });
     }
   });
+  // La misma función en cada dibujo, para que las tarjetas libres no se vuelvan a dibujar (T15);
+  // siempre llama a la versión más reciente, con las sesiones actuales.
+  const openConsoleRef = useRef(openConsoleNow);
+  useLayoutEffect(() => {
+    openConsoleRef.current = openConsoleNow;
+  });
+  const openConsole = useCallback(
+    (console: ConsoleWithStock) => openConsoleRef.current(console),
+    [],
+  );
 
   return (
     <View className="flex-1 bg-background">
+      <SessionAlertWatcher onAlert={onAlert} />
       <ScreenHeader
         logo
         right={
@@ -85,9 +96,17 @@ export default function ConsoleWallScreen() {
           </View>
         }
       />
-      {lastAlert ? <AlertBanner alert={lastAlert} onDismiss={() => setLastAlert(null)} /> : null}
-      {maintenanceDue > 0 ? (
-        <MaintenanceNotice count={maintenanceDue} onPress={once(() => router.push('/salud'))} />
+      {/* Los avisos dejan un espacio debajo: al desplazar el muro, las tarjetas no quedan pegadas a
+          su borde (T13). */}
+      {lastAlert || maintenanceDue > 0 ? (
+        <View testID="avisos-muro" className="pb-3">
+          {lastAlert ? (
+            <AlertBanner alert={lastAlert} onDismiss={() => setLastAlert(null)} />
+          ) : null}
+          {maintenanceDue > 0 ? (
+            <MaintenanceNotice count={maintenanceDue} onPress={once(() => router.push('/salud'))} />
+          ) : null}
+        </View>
       ) : null}
       {isPending ? (
         <StateView kind="loading" message="Cargando consolas…" />

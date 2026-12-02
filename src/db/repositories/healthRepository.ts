@@ -1,6 +1,7 @@
 import { asc, and, eq, ne } from 'drizzle-orm';
 
 import { db } from '../client';
+import { byConsoleName } from '../consoleOrder';
 import { type Console, type Controller, consoles, controllers } from '../schema';
 import type { ConsoleStatus, ControllerStatus } from '../schema/enums';
 
@@ -8,7 +9,11 @@ export type EquipmentConsole = Console & { controllers: Controller[] };
 
 // Inventario con sus mandos para el semáforo de salud (HU-012).
 export async function getEquipment(): Promise<EquipmentConsole[]> {
-  const allConsoles = db.select().from(consoles).orderBy(asc(consoles.name)).all();
+  const allConsoles = db
+    .select()
+    .from(consoles)
+    .orderBy(...byConsoleName)
+    .all();
   const allControllers = db.select().from(controllers).orderBy(asc(controllers.label)).all();
   return allConsoles.map((console) => ({
     ...console,

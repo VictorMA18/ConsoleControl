@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { normalizeText } from '../utils/normalizeText';
 
 export const DUPLICATE_GAME_MESSAGE = 'Ese juego ya está en el catálogo';
+export const MISSING_GAME_MESSAGE = 'Ese juego ya no está en el catálogo';
 
-// Alta de un juego en el catálogo (HU-016).
+// Alta y edición de un juego del catálogo (HU-016, T23).
 export const gameSchema = z.object({
   name: z.string().trim().min(1, 'Escribe el nombre del juego').max(60, 'Máximo 60 caracteres'),
   consoleIds: z.array(z.uuid()).min(1, 'Elige al menos una consola'),

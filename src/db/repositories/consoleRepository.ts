@@ -1,10 +1,15 @@
-import { and, asc, count, eq } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 
 import { db } from '../client';
+import { byConsoleName } from '../consoleOrder';
 import { type Console, consoles, controllers } from '../schema';
 
 export async function getConsoles(): Promise<Console[]> {
-  return db.select().from(consoles).orderBy(asc(consoles.name)).all();
+  return db
+    .select()
+    .from(consoles)
+    .orderBy(...byConsoleName)
+    .all();
 }
 
 export async function getConsoleById(id: string): Promise<Console | undefined> {
@@ -34,7 +39,7 @@ export async function getAvailableConsolesWithStock(): Promise<ConsoleWithStock[
     )
     .where(eq(consoles.status, 'disponible'))
     .groupBy(consoles.id)
-    .orderBy(asc(consoles.name))
+    .orderBy(...byConsoleName)
     .all();
   return rows.map((row) => ({
     ...row.console,
@@ -52,7 +57,7 @@ export async function getConsolesWithStock(): Promise<ConsoleWithStock[]> {
       and(eq(controllers.consoleId, consoles.id), eq(controllers.status, 'operativo')),
     )
     .groupBy(consoles.id)
-    .orderBy(asc(consoles.name))
+    .orderBy(...byConsoleName)
     .all();
   return rows.map((row) => ({
     ...row.console,

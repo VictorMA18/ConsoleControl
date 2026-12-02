@@ -59,7 +59,9 @@ const ps5Rates = [
 let client: QueryClient;
 
 beforeEach(() => {
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: 0 } },
+  });
   mockConsoleId = '551f976b-9f52-4e32-9db4-a2c938431f4f';
   jest.mocked(listConsoles).mockResolvedValue([consoleRow({}), ps4]);
   jest.mocked(startSession).mockReset();
