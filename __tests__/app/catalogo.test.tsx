@@ -19,13 +19,11 @@ const SWITCH = 'fb64a232-3044-4929-99c9-8a0c7203cdac';
 const mario: CatalogGame = {
   id: 'mario',
   name: 'Mario Kart 8 Deluxe',
-  isSample: true,
   consoles: [{ id: SWITCH, name: 'MAQ #5', consoleType: 'switch' }],
 };
 const forza: CatalogGame = {
   id: 'forza',
   name: 'Forza Horizon 5',
-  isSample: false,
   consoles: [{ id: 'xbox', name: 'MAQ #4', consoleType: 'xbox' }],
 };
 
@@ -71,11 +69,30 @@ describe('catalog screen (HU-016)', () => {
   });
 });
 
+// T18 and T19 (Fase 4): VN asked for a primary «Gestionar juegos» button always visible at the
+// bottom, and for no «example data» marks in either screen.
+describe('catalog screen layout (Fase 4)', () => {
+  it('keeps «Gestionar juegos» fixed below the list, outside the scroll', async () => {
+    await open(<CatalogScreen />);
+
+    const button = screen.getByTestId('gestionar-catalogo');
+    expect(screen.getByTestId('catalogo-lista')).not.toContainElement(button);
+    expect(screen.getByTestId('catalogo-pie')).toContainElement(button);
+  });
+
+  it('does not mark any game as an example', async () => {
+    await open(<CatalogScreen />);
+
+    expect(screen.queryByText(/ejemplo/i)).toBeNull();
+  });
+});
+
 describe('game management screen (HU-016)', () => {
-  it('shows the list first, with the example data notice', async () => {
+  it('shows the list first, without any example data notice', async () => {
     await open(<CatalogAdminScreen />);
 
-    expect(screen.getByText(/datos de ejemplo, reemplazar por el catálogo real/)).toBeTruthy();
+    expect(screen.getByText('Mario Kart 8 Deluxe')).toBeTruthy();
+    expect(screen.queryByText(/ejemplo/i)).toBeNull();
     expect(screen.queryByTestId('nombre-juego')).toBeNull();
   });
 

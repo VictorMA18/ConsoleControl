@@ -61,11 +61,11 @@ La falla de la 1.ª corrida fue `__tests__/components/ConfirmDialog.test.tsx`, p
 
 ## Datos de ejemplo
 
-| Dato                                    | Dónde                                | Estado                                                                                                            |
-| --------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Consolas (`MAQ #1` a `MAQ #5`) y mandos | `src/db/seedData.ts`                 | Inventario real del local, según VN (02/12/2026). Se mantiene; T12 agrega 2 consolas por tipo.                    |
-| Tarifas                                 | `src/db/seedData.ts`, `tarifario.md` | Las aprobadas por VN. Se mantienen.                                                                               |
-| Catálogo de juegos                      | `src/db/seedData.ts`                 | **Ejemplo**, marcado en el código con «DATOS DE EJEMPLO, REEMPLAZAR POR EL CATÁLOGO REAL (HU-016)». T12 suma más. |
+| Dato                                    | Dónde                                | Estado                                                                                                                                                   |
+| --------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consolas (`MAQ #1` a `MAQ #5`) y mandos | `src/db/seedData.ts`                 | Inventario real del local, según VN (02/12/2026). Se mantiene; T12 agrega 2 consolas por tipo.                                                           |
+| Tarifas                                 | `src/db/seedData.ts`, `tarifario.md` | Las aprobadas por VN. Se mantienen.                                                                                                                      |
+| Catálogo de juegos                      | `src/db/seedData.ts`                 | **Ejemplo**, marcado en el código con «DATOS DE EJEMPLO, REEMPLAZAR POR EL CATÁLOGO REAL (HU-016)». T12 suma más. La interfaz ya no los marca (VN, T19). |
 
 ## Limpieza (T2)
 

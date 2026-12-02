@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import { Info, Plus, Trash2 } from 'lucide-react-native';
+import { Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
@@ -64,15 +64,6 @@ export default function CatalogAdminScreen() {
         onBack={() => router.back()}
       />
       <FormScrollView insetBottom>
-        {catalog?.some((game) => game.isSample) ? (
-          <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-raised p-4">
-            <Icon as={Info} size={20} />
-            <Text className="flex-1 text-sm font-semibold">
-              Hay datos de ejemplo, reemplazar por el catálogo real.
-            </Text>
-          </View>
-        ) : null}
-
         <View className="flex-row gap-2">
           <View className="flex-1">
             <ChoiceButton
@@ -184,7 +175,6 @@ export default function CatalogAdminScreen() {
                         {game.name}
                       </Text>
                       <Text numberOfLines={1} className="text-sm text-muted-foreground">
-                        {game.isSample ? 'Ejemplo · ' : ''}
                         {game.consoles.map((console) => console.name).join(' · ')}
                       </Text>
                     </View>

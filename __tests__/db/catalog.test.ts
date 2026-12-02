@@ -24,11 +24,10 @@ describe('catalog on SQLite (HU-016)', () => {
     seedDatabase(db);
   });
 
-  it('loads the example games with their consoles, marked as samples', async () => {
+  it('loads the example games with their consoles', async () => {
     const catalog = await listCatalog();
 
     expect(catalog).toHaveLength(seedGames.length);
-    expect(catalog.every((game) => game.isSample)).toBe(true);
     expect((await find('EA Sports FC 25'))?.consoles.map((c) => c.name)).toEqual([
       'MAQ #2',
       'MAQ #3',
@@ -48,10 +47,10 @@ describe('catalog on SQLite (HU-016)', () => {
     expect(await listCatalog()).toHaveLength(seedGames.length);
   });
 
-  it('adds a game that is not a sample', async () => {
+  it('adds a game', async () => {
     expect(await addGame(zelda)).toEqual({ ok: true });
 
-    expect(await find('Zelda')).toMatchObject({ isSample: false });
+    expect(await find('Zelda')).toMatchObject({ name: 'Zelda' });
   });
 
   it('rejects a duplicate name that differs only in case and spaces', async () => {
