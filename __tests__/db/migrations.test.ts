@@ -43,6 +43,40 @@ describe('migrations', () => {
     expect(count(db, 'rates')).toBe(0);
   });
 
+  // Fase 4 (S4): a phone installed with the first migration (Sprint 1) must keep its data after
+  // every later migration runs in order.
+  it('keep the data of a database created with the first migration only', () => {
+    const db = new DatabaseSync(':memory:');
+    migrate(db, FILES.slice(0, 1));
+    db.exec(
+      `insert into consoles (id, name, console_type, created_at, updated_at)
+       values ('${PS5}', 'MAQ #3', 'ps5', 1, 1);
+       insert into controllers (id, console_id, label, created_at, updated_at)
+       values ('c1', '${PS5}', 'Mando 1', 1, 1), ('c2', '${PS5}', 'Mando 2', 1, 1);
+       insert into rates (id, console_type, mode, price_cents, extra_controller_cents,
+         created_at, updated_at)
+       values ('r1', 'ps5', 'fijo', 1000, 350, 1, 1);
+       insert into sessions (id, console_id, rate_id, controller_count, mode, duration_ms,
+         started_at, ended_at, status, total_cents, created_at, updated_at)
+       values ('s1', '${PS5}', 'r1', 2, 'fijo', 3600000, 1000, 2000, 'finalizada', 1350, 1, 1)`,
+    );
+
+    migrate(db, FILES.slice(1));
+
+    expect(db.prepare(`select name, console_type from consoles where id = '${PS5}'`).get()).toEqual(
+      {
+        name: 'MAQ #3',
+        console_type: 'ps5',
+      },
+    );
+    expect(db.prepare(`select id from controllers where console_id = '${PS5}'`).all()).toHaveLength(
+      2 + 2, // the two inserted here and the two the restore migration adds to the PS5.
+    );
+    expect(
+      db.prepare(`select console_id, controller_count, total_cents, status from sessions`).all(),
+    ).toEqual([{ console_id: PS5, controller_count: 2, total_cents: 1350, status: 'finalizada' }]);
+  });
+
   it('still add the missing PS3 and extra controllers to an installed database', () => {
     const db = new DatabaseSync(':memory:');
     migrate(db, FILES.slice(0, beforeRestore));
