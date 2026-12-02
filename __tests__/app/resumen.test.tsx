@@ -7,13 +7,31 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 const mockAttention = jest.fn();
 jest.mock('../../src/hooks/useAttention', () => ({ useAttention: () => mockAttention() }));
-jest.mock('../../src/hooks/useCardStates', () => ({
-  useCardStates: () => ['disponible', 'disponible', 'en_juego', 'por_cobrar'],
+const item = (
+  consoleId: string,
+  short: string,
+  state: string,
+  sessionId: string | null = null,
+) => ({
+  consoleId,
+  name: `MAQ #${short}`,
+  short,
+  state,
+  sessionId,
+});
+jest.mock('../../src/hooks/useConsoleMap', () => ({
+  useConsoleMap: () => [
+    item('c1', '1', 'disponible'),
+    item('c2', '2', 'disponible'),
+    item('c3', '3', 'en_juego', 's3'),
+    item('c4', '4', 'por_cobrar', 's4'),
+  ],
 }));
 jest.mock('../../src/hooks/useEquipment', () => ({
   useEquipment: () => ({
     data: [
       { status: 'disponible', controllers: [{ status: 'operativo' }, { status: 'averiado' }] },
+      { status: 'mantenimiento', controllers: [{ status: 'en_uso' }] },
     ],
   }),
 }));
@@ -75,7 +93,7 @@ describe('Resumen (S5)', () => {
       'Resumen',
       'Necesita atención',
       'Dinero del turno',
-      'Consolas por estado',
+      'Mapa del local',
       'Salud y mantenimiento',
     ]);
   });
@@ -133,18 +151,43 @@ describe('Resumen (S5)', () => {
     expect(mockPush).toHaveBeenCalledWith(route);
   });
 
-  it('keeps the count of consoles by state', async () => {
+  // T14 (Fase 4): «Mapa del local», one cell per console, chosen by VN.
+  it('shows a cell per console with its number and its state in the label', async () => {
     await render(<SummaryScreen />);
 
-    expect(screen.getByTestId('resumen-disponible')).toHaveTextContent('2Disponible');
-    expect(screen.getByTestId('resumen-en_juego')).toHaveTextContent('1En juego');
-    expect(screen.getByTestId('resumen-por_cobrar')).toHaveTextContent('1Por cobrar');
+    expect(screen.getByTestId('mapa-c3')).toHaveTextContent('3');
+    expect(screen.getByLabelText('MAQ #4, Por cobrar')).toBeTruthy();
+    expect(screen.getByLabelText('MAQ #1, Disponible')).toBeTruthy();
   });
 
-  it('keeps the health summary and the link to the pending maintenance', async () => {
+  it.each([
+    ['mapa-c4', { pathname: '/cobro/[sessionId]', params: { sessionId: 's4' } }],
+    ['mapa-c1', { pathname: '/sesion/[consoleId]', params: { consoleId: 'c1' } }],
+  ])('%s opens the same screen as its wall card', async (testID, route) => {
     await render(<SummaryScreen />);
 
-    expect(screen.getByLabelText('1 Averiados')).toBeTruthy();
+    fireEvent.press(screen.getByTestId(testID));
+
+    expect(mockPush).toHaveBeenCalledWith(route);
+  });
+
+  it('keeps the count of every state in the legend', async () => {
+    await render(<SummaryScreen />);
+
+    expect(screen.getByTestId('leyenda-disponible')).toHaveTextContent('Disponible2');
+    expect(screen.getByTestId('leyenda-en_juego')).toHaveTextContent('En juego1');
+    expect(screen.getByTestId('leyenda-por_cobrar')).toHaveTextContent('Por cobrar1');
+    expect(screen.getByTestId('leyenda-averiado')).toHaveTextContent('Averiada0');
+  });
+
+  it('shows the health of consoles and controllers as two bars with their counts', async () => {
+    await render(<SummaryScreen />);
+
+    expect(
+      screen.getByLabelText('Consolas: 1 operativos, 1 en revisión, 0 averiados'),
+    ).toBeTruthy();
+    // A controller in use counts as working.
+    expect(screen.getByLabelText('Mandos: 2 operativos, 0 en revisión, 1 averiados')).toBeTruthy();
     fireEvent.press(screen.getByText('1 mantenimiento pendiente'));
     expect(mockPush).toHaveBeenCalledWith('/salud');
   });
