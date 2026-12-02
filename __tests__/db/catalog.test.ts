@@ -33,6 +33,12 @@ describe('catalog on SQLite (HU-016)', () => {
       'MAQ #2',
       'MAQ #3',
       'MAQ #4',
+      'MAQ #8',
+      'MAQ #9',
+      'MAQ #10',
+      'MAQ #11',
+      'MAQ #12',
+      'MAQ #13',
     ]);
   });
 

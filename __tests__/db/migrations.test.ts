@@ -85,7 +85,14 @@ describe('migrations', () => {
        values ('${PS5}', 'MAQ #3', 'ps5', 0, 0), ('${SWITCH}', 'MAQ #5', 'switch', 0, 0)`,
     );
 
-    migrate(db, FILES.slice(beforeRestore));
+    // Up to 0015: 0016 (more consoles) has its own tests below.
+    migrate(
+      db,
+      FILES.slice(
+        beforeRestore,
+        FILES.findIndex((file: string) => file.startsWith('0016_')),
+      ),
+    );
 
     expect(db.prepare(`select name from consoles where id = '${PS3}'`).get()?.name).toBe('MAQ #1');
     // 4 of the PS3 plus controllers 5 and 6 of the PS5 and of the Switch.
@@ -117,5 +124,54 @@ describe('migrations', () => {
     expect(row('b')).toEqual({ cents: 100, sync: 'pendiente' });
     // Edited on the phone (initial value was 350): kept as it was.
     expect(row('c')).toEqual({ cents: 200, sync: 'sincronizado' });
+  });
+
+  // Fase 4 (S12): two more consoles per type reach installed phones without touching their data.
+  describe('0016 (more consoles and example games)', () => {
+    const added = FILES.findIndex((file: string) => file.startsWith('0016_'));
+
+    it('add 10 consoles with their controllers to an installed database and keep its data', () => {
+      const db = new DatabaseSync(':memory:');
+      migrate(db, FILES.slice(0, added));
+      db.exec(
+        `insert into consoles (id, name, console_type, created_at, updated_at)
+         values ('${PS5}', 'MAQ #3', 'ps5', 0, 0);
+         insert into games (id, name, search_name, created_at, updated_at)
+         values ('g1', 'Mi juego', 'mi juego', 0, 0)`,
+      );
+
+      migrate(db, FILES.slice(added));
+
+      expect(count(db, 'consoles')).toBe(1 + 10);
+      // 2 consoles of each type: 4 + 4 + 6 + 4 + 6 controllers, twice.
+      expect(
+        db.prepare(`select count(*) as total from controllers where label = 'Mando 1'`).get()
+          ?.total,
+      ).toBe(10);
+      expect(count(db, 'controllers')).toBe(2 * (4 + 4 + 6 + 4 + 6));
+      expect(db.prepare(`select name from games where id = 'g1'`).get()?.name).toBe('Mi juego');
+    });
+
+    it('can run twice and add nothing the second time', () => {
+      const db = new DatabaseSync(':memory:');
+      migrate(db, FILES.slice(0, added));
+      db.exec(
+        `insert into consoles (id, name, console_type, created_at, updated_at)
+         values ('${PS5}', 'MAQ #3', 'ps5', 0, 0)`,
+      );
+      migrate(db, FILES.slice(added));
+      const before = count(db, 'controllers');
+
+      db.exec('BEGIN');
+      for (const statement of readFileSync(`${DIR}/${FILES[added]}`, 'utf8').split(
+        '--> statement-breakpoint',
+      )) {
+        db.exec(statement);
+      }
+      db.exec('COMMIT');
+
+      expect(count(db, 'controllers')).toBe(before);
+      expect(count(db, 'consoles')).toBe(1 + 10);
+    });
   });
 });

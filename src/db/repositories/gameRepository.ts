@@ -2,6 +2,7 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
 import { db } from '../client';
+import { byConsoleName } from '../consoleOrder';
 import { consoles, type Game, gameConsoles, games } from '../schema';
 import type { ConsoleType } from '../schema/enums';
 
@@ -20,7 +21,7 @@ export async function getGamesWithConsoles(): Promise<GameWithConsoles[]> {
     .innerJoin(gameConsoles, eq(gameConsoles.gameId, games.id))
     .innerJoin(consoles, eq(consoles.id, gameConsoles.consoleId))
     .where(isNull(games.removedAt))
-    .orderBy(asc(games.searchName), asc(consoles.name))
+    .orderBy(asc(games.searchName), ...byConsoleName)
     .all();
   const byId = new Map<string, GameWithConsoles>();
   for (const row of rows) {
