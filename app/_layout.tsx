@@ -24,6 +24,7 @@ import { queryClient } from '../src/hooks/queryClient';
 import { applySavedTheme } from '../src/stores/themeStore';
 import { startSyncLoop } from '../src/sync/connectivity';
 import { useThemeColors } from '../src/utils/theme';
+import { STACK_SCREENS } from '../src/navigation/stackScreens';
 
 // La pantalla de carga nativa (ícono de la app, app.json) se queda hasta que la base de datos y la
 // fuente están listas, y se va con un fundido corto. Así no aparece un spinner intermedio.
@@ -103,17 +104,11 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="sesion/[consoleId]" />
-          <Stack.Screen name="cobro/[sessionId]" />
-          <Stack.Screen name="dev/persistencia" />
-          <Stack.Screen name="dev/spike-cronometro" />
-          <Stack.Screen name="salud/[consoleId]" />
-          <Stack.Screen name="catalogo/index" />
-          <Stack.Screen name="catalogo/gestion" />
-          <Stack.Screen name="configuracion" />
-          <Stack.Screen name="clientes/index" />
-          <Stack.Screen name="clientes/[customerId]" />
-          <Stack.Screen name="turnos/[shiftId]" />
+          {/* Una sola vez cada pantalla con los mismos parámetros: varios toques seguidos en una
+              tarjeta ya no apilan la misma pantalla aunque la transición tarde (T17). */}
+          {STACK_SCREENS.map((name) => (
+            <Stack.Screen key={name} name={name} dangerouslySingular />
+          ))}
         </Stack>
         {brandVisible ? <BrandSplash ready onDone={hideBrand} /> : null}
       </QueryClientProvider>
