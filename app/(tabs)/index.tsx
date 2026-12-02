@@ -85,9 +85,17 @@ export default function ConsoleWallScreen() {
           </View>
         }
       />
-      {lastAlert ? <AlertBanner alert={lastAlert} onDismiss={() => setLastAlert(null)} /> : null}
-      {maintenanceDue > 0 ? (
-        <MaintenanceNotice count={maintenanceDue} onPress={once(() => router.push('/salud'))} />
+      {/* Los avisos dejan un espacio debajo: al desplazar el muro, las tarjetas no quedan pegadas a
+          su borde (T13). */}
+      {lastAlert || maintenanceDue > 0 ? (
+        <View testID="avisos-muro" className="pb-3">
+          {lastAlert ? (
+            <AlertBanner alert={lastAlert} onDismiss={() => setLastAlert(null)} />
+          ) : null}
+          {maintenanceDue > 0 ? (
+            <MaintenanceNotice count={maintenanceDue} onPress={once(() => router.push('/salud'))} />
+          ) : null}
+        </View>
       ) : null}
       {isPending ? (
         <StateView kind="loading" message="Cargando consolas…" />

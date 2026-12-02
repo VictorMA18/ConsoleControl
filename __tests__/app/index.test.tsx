@@ -217,6 +217,9 @@ describe('alerta de vencimiento en el muro (T16)', () => {
     expect(screen.getByLabelText('PS5 #1: faltan 5 minutos o menos')).toBeTruthy();
     expect(screen.getByTestId('ambar-titilante')).toBeTruthy();
     expect(vibrate).toHaveBeenCalledTimes(1);
+    // T13 (Fase 4): the notices keep a gap below them, so the cards do not touch their edge when
+    // the wall scrolls.
+    expect(screen.getByTestId('avisos-muro').props.className).toContain('pb-3');
 
     await act(async () => {
       jest.advanceTimersByTime(30_000);
@@ -225,5 +228,6 @@ describe('alerta de vencimiento en el muro (T16)', () => {
 
     await fireEvent.press(screen.getByTestId('aviso-alerta'));
     expect(screen.queryByTestId('aviso-alerta')).toBeNull();
+    expect(screen.queryByTestId('avisos-muro')).toBeNull();
   });
 });
