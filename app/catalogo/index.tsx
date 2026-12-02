@@ -12,6 +12,7 @@ import { StateView } from '../../src/components/StateView';
 import { Button } from '../../src/components/ui/button';
 import { Icon } from '../../src/components/ui/icon';
 import { Text } from '../../src/components/ui/text';
+import { useBottomInset } from '../../src/hooks/useBottomInset';
 import { useCatalog } from '../../src/hooks/useCatalog';
 import { usePressOnce } from '../../src/hooks/usePressOnce';
 import { searchGames } from '../../src/services/gameSearch';
@@ -21,6 +22,7 @@ import { searchGames } from '../../src/services/gameSearch';
 export default function CatalogScreen() {
   const router = useRouter();
   const once = usePressOnce();
+  const bottomInset = useBottomInset();
   const { data: catalog, isPending, error } = useCatalog();
   const [query, setQuery] = useState('');
   const results = searchGames(query, catalog ?? []);
@@ -33,7 +35,7 @@ export default function CatalogScreen() {
         subtitle="¿Dónde está el juego?"
         onBack={() => router.back()}
       />
-      <FormScrollView insetBottom>
+      <FormScrollView testID="catalogo-lista">
         <SearchField
           testID="buscar-juego"
           accessibilityLabel="Nombre del juego"
@@ -53,11 +55,7 @@ export default function CatalogScreen() {
           />
         ) : (
           results.map((game) => (
-            <Section
-              key={game.id}
-              title={game.name}
-              trailing={game.isSample ? 'Ejemplo' : undefined}
-            >
+            <Section key={game.id} title={game.name}>
               {game.consoles.map((console) => (
                 <View key={console.id} className="flex-row items-center gap-3">
                   <PlatformBadge consoleType={console.consoleType} compact />
@@ -73,17 +71,24 @@ export default function CatalogScreen() {
             Escribe un nombre para ver el resto del catálogo.
           </Text>
         ) : null}
+      </FormScrollView>
 
+      {/* Siempre a la vista, aunque se desplace la lista (pedido de VN, Fase 4). */}
+      <View
+        testID="catalogo-pie"
+        className="border-t border-border bg-card px-4 pt-3"
+        style={{ paddingBottom: bottomInset + 12 }}
+      >
         <Button
           testID="gestionar-catalogo"
-          variant="outline"
+          size="lg"
           onPress={once(() => router.push('/catalogo/gestion'))}
-          className="h-14 rounded-2xl"
+          className="h-16 rounded-2xl"
         >
-          <Icon as={ListPlus} size={20} />
+          <Icon as={ListPlus} size={20} className="text-primary-foreground" />
           <Text className="text-lg font-bold">Gestionar juegos</Text>
         </Button>
-      </FormScrollView>
+      </View>
     </View>
   );
 }
