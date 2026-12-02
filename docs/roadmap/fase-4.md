@@ -13,6 +13,12 @@ Corrección de errores, pruebas con el cliente y presentación del MVP el 11/12/
 - MVP presentado al cliente.
 - Lista de errores corregidos (por definir).
 
+## Avance (02/12/2026)
+
+- Versión **1.0.0** en `app.json` y `package.json`; [registro de cambios](../release/CHANGELOG.md) y [pendientes conocidos](../release/pendientes-conocidos.md).
+- Hecho: estado del MVP, limpieza, Resumen por urgencia, 2 máquinas más por tipo, rendimiento del catálogo y de Salud, edición de juegos y avisos de pruebas.
+- Falta: verificación final y APK con EAS, pruebas de VN en el local (07 al 10/12) y PR `develop` → `main`.
+
 ## Tareas principales
 
 - Revisar las [ideas sin planificar](mejoras-pendientes.md) y decidir si entran.
