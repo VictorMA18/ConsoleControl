@@ -55,5 +55,13 @@ Las casillas empiezan vacías.
 
 Las casillas empiezan vacías.
 
-- [ ] Catálogo (T20): al abrirlo, la pantalla aparece sin demora y la lista se desplaza fluida hasta el último juego; el buscador sigue filtrando al escribir.
-- [ ] Estado de las consolas (T21): el bloque que antes se llamaba «Mapa del local» tiene el nombre nuevo; las celdas forman una grilla de 5 columnas del mismo ancho, también en la última fila; la leyenda está en 2 columnas alineadas, con el número a la derecha.
+- [x] Catálogo (T20): al abrirlo, la pantalla aparece sin demora y la lista se desplaza fluida hasta el último juego; el buscador sigue filtrando al escribir.
+- [x] Estado de las consolas (T21): el bloque que antes se llamaba «Mapa del local» tiene el nombre nuevo; las celdas forman una grilla de 5 columnas del mismo ancho, también en la última fila; la leyenda está en 2 columnas alineadas, con el número a la derecha.
+
+# Cuarta pasada: Salud y edición de juegos (T22 y T23)
+
+Las casillas empiezan vacías.
+
+- [ ] Salud (T22): la pestaña aparece sin demora y la lista se desplaza fluida hasta la última máquina; los filtros y el buscador siguen funcionando.
+- [ ] Editar juego (T23): en Gestionar juegos, «Editar» abre el juego con su nombre y sus consolas marcadas; al guardar, la lista y el Catálogo muestran el cambio.
+- [ ] Editar juego (T23): guardar sin cambiar el nombre funciona; poner el nombre de otro juego muestra «Ese juego ya está en el catálogo»; «Cancelar» vuelve a la lista sin cambios.

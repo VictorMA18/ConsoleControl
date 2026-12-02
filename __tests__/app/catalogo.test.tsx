@@ -5,7 +5,13 @@ import type { ReactElement } from 'react';
 import CatalogAdminScreen from '../../app/catalogo/gestion';
 import CatalogScreen from '../../app/catalogo/index';
 import { listConsoles } from '../../src/services/consoleService';
-import { addGame, type CatalogGame, listCatalog, removeGame } from '../../src/services/gameService';
+import {
+  addGame,
+  type CatalogGame,
+  editGame,
+  listCatalog,
+  removeGame,
+} from '../../src/services/gameService';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn() }) }));
 jest.mock('../../src/services/consoleService', () => ({ listConsoles: jest.fn() }));
@@ -13,6 +19,7 @@ jest.mock('../../src/services/gameService', () => ({
   listCatalog: jest.fn(),
   addGame: jest.fn(async () => ({ ok: true })),
   removeGame: jest.fn(async () => undefined),
+  editGame: jest.fn(async () => ({ ok: true })),
 }));
 
 const SWITCH = 'fb64a232-3044-4929-99c9-8a0c7203cdac';
@@ -162,5 +169,54 @@ describe('game management screen (HU-016)', () => {
       name: 'Zelda',
       consoleIds: [SWITCH],
     });
+  });
+});
+
+// T23 (Fase 4): VN asked to edit the games of the catalog (name and consoles).
+describe('game editing (Fase 4)', () => {
+  async function editMario() {
+    await open(<CatalogAdminScreen />);
+    await fireEvent.press(screen.getByTestId('editar-juego-mario'));
+  }
+
+  it('opens the chosen game in the form with its name and consoles', async () => {
+    await editMario();
+
+    expect(screen.getByText('Editar juego')).toBeTruthy();
+    expect(screen.getByTestId('nombre-juego').props.value).toBe('Mario Kart 8 Deluxe');
+    expect(screen.getByTestId(`juego-consola-${SWITCH}`)).toBeChecked();
+  });
+
+  it('saves the changes of the edited game and goes back to the list', async () => {
+    await editMario();
+
+    await fireEvent.changeText(screen.getByTestId('nombre-juego'), 'Mario Kart 8');
+    await fireEvent.press(screen.getByTestId('guardar-juego'));
+
+    expect(await screen.findByTestId('buscar-en-gestion')).toBeTruthy();
+    expect(jest.mocked(editGame).mock.calls[0]).toEqual([
+      'mario',
+      { name: 'Mario Kart 8', consoleIds: [SWITCH] },
+    ]);
+    expect(addGame).not.toHaveBeenCalled();
+  });
+
+  it('keeps its own name without calling it a duplicate', async () => {
+    await editMario();
+
+    await fireEvent.press(screen.getByTestId('guardar-juego'));
+
+    await waitFor(() => expect(editGame).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Ese juego ya está en el catálogo')).toBeNull();
+  });
+
+  it('does not take the name of another game', async () => {
+    await editMario();
+
+    await fireEvent.changeText(screen.getByTestId('nombre-juego'), 'forza horizon 5');
+    await fireEvent.press(screen.getByTestId('guardar-juego'));
+
+    expect(await screen.findByText('Ese juego ya está en el catálogo')).toBeTruthy();
+    expect(editGame).not.toHaveBeenCalled();
   });
 });
