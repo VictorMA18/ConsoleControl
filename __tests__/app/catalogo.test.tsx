@@ -87,6 +87,28 @@ describe('catalog screen layout (Fase 4)', () => {
   });
 });
 
+// T20 (Fase 4): opening the catalog was slow because every game, with one platform badge (two SVGs)
+// per console, was drawn at once. The list draws only the first games and the rest while scrolling.
+describe('catalog screen speed (Fase 4)', () => {
+  it('draws only the first games when it opens', async () => {
+    const many: CatalogGame[] = Array.from({ length: 20 }, (_, i) => ({
+      id: `game-${i + 1}`,
+      name: `Juego ${String(i + 1).padStart(2, '0')}`,
+      consoles: [{ id: SWITCH, name: 'MAQ #5', consoleType: 'switch' }],
+    }));
+    jest.mocked(listCatalog).mockResolvedValue(many);
+
+    await render(
+      <QueryClientProvider client={client}>
+        <CatalogScreen />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('Juego 01');
+
+    expect(screen.queryByText('Juego 20')).toBeNull();
+  });
+});
+
 describe('game management screen (HU-016)', () => {
   it('shows the list first, without any example data notice', async () => {
     await open(<CatalogAdminScreen />);

@@ -1,9 +1,8 @@
 import { useRouter } from 'expo-router';
 import { ListPlus } from 'lucide-react-native';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { memo, useState } from 'react';
+import { FlatList, View } from 'react-native';
 
-import { FormScrollView } from '../../src/components/FormScrollView';
 import { PlatformBadge } from '../../src/components/PlatformBadge';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { SearchField } from '../../src/components/SearchField';
@@ -15,6 +14,7 @@ import { Text } from '../../src/components/ui/text';
 import { useBottomInset } from '../../src/hooks/useBottomInset';
 import { useCatalog } from '../../src/hooks/useCatalog';
 import { usePressOnce } from '../../src/hooks/usePressOnce';
+import type { CatalogGame } from '../../src/services/gameService';
 import { searchGames } from '../../src/services/gameSearch';
 
 // Catálogo rápido (HU-016): se escribe el nombre y se ve en qué consolas está cada juego. El
@@ -35,43 +35,51 @@ export default function CatalogScreen() {
         subtitle="¿Dónde está el juego?"
         onBack={() => router.back()}
       />
-      <FormScrollView testID="catalogo-lista">
-        <SearchField
-          testID="buscar-juego"
-          accessibilityLabel="Nombre del juego"
-          placeholder="Nombre del juego"
-          value={query}
-          onChangeText={setQuery}
-        />
-
-        {isPending ? (
-          <StateView kind="loading" message="Cargando catálogo…" />
-        ) : error ? (
-          <StateView kind="error" message="No se pudo leer el catálogo." />
-        ) : results.length === 0 ? (
-          <StateView
-            kind="empty"
-            message={query ? `No hay ningún juego «${query}».` : 'El catálogo está vacío.'}
+      {/* Lista virtualizada (T20, Fase 4): al abrir se dibujan solo los primeros juegos y el resto
+          al desplazar. Antes se dibujaban todos de una vez, con una pastilla de plataforma (dos SVG)
+          por consola, y la pantalla tardaba en aparecer. */}
+      <FlatList
+        testID="catalogo-lista"
+        data={isPending || error ? [] : results}
+        keyExtractor={(game) => game.id}
+        renderItem={({ item }) => <GameRow game={item} />}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        className="flex-1"
+        contentContainerClassName="gap-4 p-4"
+        contentContainerStyle={{ paddingBottom: 24 }}
+        ListHeaderComponent={
+          <SearchField
+            testID="buscar-juego"
+            accessibilityLabel="Nombre del juego"
+            placeholder="Nombre del juego"
+            value={query}
+            onChangeText={setQuery}
           />
-        ) : (
-          results.map((game) => (
-            <Section key={game.id} title={game.name}>
-              {game.consoles.map((console) => (
-                <View key={console.id} className="flex-row items-center gap-3">
-                  <PlatformBadge consoleType={console.consoleType} compact />
-                  <Text className="flex-1 text-base font-bold">{console.name}</Text>
-                </View>
-              ))}
-            </Section>
-          ))
-        )}
-
-        {truncated ? (
-          <Text className="text-center text-sm text-muted-foreground">
-            Escribe un nombre para ver el resto del catálogo.
-          </Text>
-        ) : null}
-      </FormScrollView>
+        }
+        ListEmptyComponent={
+          isPending ? (
+            <StateView kind="loading" message="Cargando catálogo…" />
+          ) : error ? (
+            <StateView kind="error" message="No se pudo leer el catálogo." />
+          ) : (
+            <StateView
+              kind="empty"
+              message={query ? `No hay ningún juego «${query}».` : 'El catálogo está vacío.'}
+            />
+          )
+        }
+        ListFooterComponent={
+          truncated ? (
+            <Text className="text-center text-sm text-muted-foreground">
+              Escribe un nombre para ver el resto del catálogo.
+            </Text>
+          ) : undefined
+        }
+      />
 
       {/* Siempre a la vista, aunque se desplace la lista (pedido de VN, Fase 4). */}
       <View
@@ -92,3 +100,18 @@ export default function CatalogScreen() {
     </View>
   );
 }
+
+// Un juego con las consolas donde está. memo: al escribir en el buscador no se vuelven a dibujar
+// los juegos que siguen en la lista.
+const GameRow = memo(function GameRow({ game }: { game: CatalogGame }) {
+  return (
+    <Section title={game.name}>
+      {game.consoles.map((console) => (
+        <View key={console.id} className="flex-row items-center gap-3">
+          <PlatformBadge consoleType={console.consoleType} compact />
+          <Text className="flex-1 text-base font-bold">{console.name}</Text>
+        </View>
+      ))}
+    </Section>
+  );
+});

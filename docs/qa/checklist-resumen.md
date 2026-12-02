@@ -42,11 +42,11 @@ Lo ejecuta VN en el celular, una sola vez. Las casillas empiezan vacías.
 
 Las casillas empiezan vacías.
 
-- [ ] Mapa del local (T14): una celda por consola (15), con su color, ícono y número; tocarla abre lo mismo que su tarjeta del muro. La leyenda cuenta los siete estados.
-- [ ] Salud (T14): una barra para las consolas y otra para los mandos, con Operativos, Revisión y Averiados.
-- [ ] Velocidad (T15): abrir pestañas y tocar tarjetas responde más rápido que antes.
-- [ ] Diálogos (T16): el diálogo de confirmación aparece directo en su lugar, sin espacio de más abajo ni salto.
-- [ ] Doble pantalla (T17): tocar varias veces seguidas una tarjeta abre una sola pantalla; «Atrás» vuelve al muro de una vez.
-- [ ] Avisos (T13): con el aviso de «Tiempo cumplido» o «Por terminar», al desplazar el muro las tarjetas no quedan pegadas al borde del aviso.
-- [ ] Catálogo (T18): «Gestionar juegos» es un botón oscuro con texto claro, siempre visible abajo aunque se desplace la lista.
-- [ ] Catálogo (T19): no aparece «Ejemplo» en ningún juego ni el aviso de datos de ejemplo en Gestionar juegos.
+- [x] Mapa del local (T14): una celda por consola (15), con su color, ícono y número; tocarla abre lo mismo que su tarjeta del muro. La leyenda cuenta los siete estados. 
+- [x] Salud (T14): una barra para las consolas y otra para los mandos, con Operativos, Revisión y Averiados.
+- [x] Velocidad (T15): abrir pestañas y tocar tarjetas responde más rápido que antes. 
+- [x] Diálogos (T16): el diálogo de confirmación aparece directo en su lugar, sin espacio de más abajo ni salto.
+- [x] Doble pantalla (T17): tocar varias veces seguidas una tarjeta abre una sola pantalla; «Atrás» vuelve al muro de una vez.
+- [x] Avisos (T13): con el aviso de «Tiempo cumplido» o «Por terminar», al desplazar el muro las tarjetas no quedan pegadas al borde del aviso.
+- [x] Catálogo (T18): «Gestionar juegos» es un botón oscuro con texto claro, siempre visible abajo aunque se desplace la lista.
+- [x] Catálogo (T19): no aparece «Ejemplo» en ningún juego ni el aviso de datos de ejemplo en Gestionar juegos.
