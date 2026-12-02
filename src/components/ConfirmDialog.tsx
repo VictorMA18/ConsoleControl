@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Dimensions, Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { Button } from './ui/button';
 import { Icon } from './ui/icon';
@@ -35,6 +35,9 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
+  // Se vuelve a leer al rotar o cambiar el tamaño de la ventana.
+  useWindowDimensions();
+  const { width, height } = Dimensions.get('screen');
   // Durante el fundido de salida se sigue viendo el último contenido: quien lo abre suele borrar
   // el título al cerrar.
   const [shown, setShown] = useState<Content>({ title, message, confirmLabel, icon, cancelLabel });
@@ -57,10 +60,14 @@ export function ConfirmDialog({
       visible={visible}
       onRequestClose={onCancel}
     >
+      {/* En Android el Modal arranca con un tamaño estimado menor que la pantalla y lo corrige un
+          instante después: centrado en él, el diálogo aparecía alto, con espacio de más abajo, y
+          luego saltaba (T16). El fondo toma desde el primer cuadro el tamaño real de la pantalla. */}
       <Pressable
         accessibilityLabel="Cerrar diálogo"
         onPress={onCancel}
-        className="flex-1 items-center justify-center bg-foreground/50 px-6"
+        style={{ position: 'absolute', top: 0, left: 0, width, height }}
+        className="items-center justify-center bg-foreground/50 px-6"
       >
         <View className="w-full max-w-sm">
           <Pressable

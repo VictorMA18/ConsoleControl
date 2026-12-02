@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { ConfirmDialog } from '../../src/components/ConfirmDialog';
 
@@ -65,5 +66,21 @@ describe('ConfirmDialog', () => {
 
     expect(props.onCancel).toHaveBeenCalledTimes(1);
     expect(props.onConfirm).not.toHaveBeenCalled();
+  });
+
+  // T16 (Fase 4): on Android the modal starts with an estimated size smaller than the screen and is
+  // corrected a moment later; centered in it, the dialog appeared high with space below and then
+  // jumped. The backdrop takes the real screen size from the first frame.
+  it('lays the backdrop over the whole screen from the first frame', async () => {
+    await render(<ConfirmDialog {...props} visible />);
+
+    const { width, height } = Dimensions.get('screen');
+    expect(StyleSheet.flatten(screen.getByLabelText('Cerrar diálogo').props.style)).toMatchObject({
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width,
+      height,
+    });
   });
 });
