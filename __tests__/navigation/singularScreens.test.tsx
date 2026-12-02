@@ -22,10 +22,17 @@ function Layout({ singular }: { singular: boolean }) {
 
 const Screen = () => <Text>screen</Text>;
 
+// The layout registers every stack screen, so the test router declares all of them (as stubs) to
+// avoid the «No route named …» warning for the ones this test never opens.
+const otherScreens = Object.fromEntries(
+  STACK_SCREENS.filter((name) => name !== 'cobro/[sessionId]').map((name) => [name, Screen]),
+);
+
 async function pushThreeTimes(singular: boolean) {
   const { getRouterState } = await renderRouter({
     _layout: () => <Layout singular={singular} />,
     index: Screen,
+    ...otherScreens,
     'cobro/[sessionId]': Screen,
   });
   for (let press = 0; press < 3; press += 1) {

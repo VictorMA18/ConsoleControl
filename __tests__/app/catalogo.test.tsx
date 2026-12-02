@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
 import CatalogAdminScreen from '../../app/catalogo/gestion';
@@ -62,6 +62,11 @@ afterEach(() => client.clear());
 async function open(element: ReactElement) {
   await render(<QueryClientProvider client={client}>{element}</QueryClientProvider>);
   await screen.findByText('Forza Horizon 5');
+  // The virtualized list schedules one more render batch ~50 ms after it mounts. Waiting for it
+  // inside act keeps that update from landing outside the test (the act() warning).
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  });
 }
 
 describe('catalog screen (HU-016)', () => {
