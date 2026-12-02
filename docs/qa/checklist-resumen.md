@@ -62,6 +62,6 @@ Las casillas empiezan vacías.
 
 Las casillas empiezan vacías.
 
-- [ ] Salud (T22): la pestaña aparece sin demora y la lista se desplaza fluida hasta la última máquina; los filtros y el buscador siguen funcionando.
-- [ ] Editar juego (T23): en Gestionar juegos, «Editar» abre el juego con su nombre y sus consolas marcadas; al guardar, la lista y el Catálogo muestran el cambio.
-- [ ] Editar juego (T23): guardar sin cambiar el nombre funciona; poner el nombre de otro juego muestra «Ese juego ya está en el catálogo»; «Cancelar» vuelve a la lista sin cambios.
+- [x] Salud (T22): la pestaña aparece sin demora y la lista se desplaza fluida hasta la última máquina; los filtros y el buscador siguen funcionando.
+- [x] Editar juego (T23): en Gestionar juegos, «Editar» abre el juego con su nombre y sus consolas marcadas; al guardar, la lista y el Catálogo muestran el cambio.
+- [x] Editar juego (T23): guardar sin cambiar el nombre funciona; poner el nombre de otro juego muestra «Ese juego ya está en el catálogo»; «Cancelar» vuelve a la lista sin cambios.
