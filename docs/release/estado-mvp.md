@@ -61,4 +61,20 @@ La falla de la 1.ª corrida fue `__tests__/components/ConfirmDialog.test.tsx`, p
 
 ## Datos de ejemplo
 
-Se completa en T2 (limpieza); el inventario actual se mantiene como el real del local (decisión de VN, 02/12/2026).
+| Dato                                    | Dónde                                | Estado                                                                                                            |
+| --------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Consolas (`MAQ #1` a `MAQ #5`) y mandos | `src/db/seedData.ts`                 | Inventario real del local, según VN (02/12/2026). Se mantiene; T12 agrega 2 consolas por tipo.                    |
+| Tarifas                                 | `src/db/seedData.ts`, `tarifario.md` | Las aprobadas por VN. Se mantienen.                                                                               |
+| Catálogo de juegos                      | `src/db/seedData.ts`                 | **Ejemplo**, marcado en el código con «DATOS DE EJEMPLO, REEMPLAZAR POR EL CATÁLOGO REAL (HU-016)». T12 suma más. |
+
+## Limpieza (T2)
+
+| Revisión                       | Resultado                                                                                                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `console.log`, `TODO`, `FIXME` | Ninguno en `src`, `app` ni `__tests__`.                                                                                                                                                           |
+| Secretos en el código          | `git grep -i -E "api[_-]?key\|secret\|password\|token\|supabase\.co"` fuera de `docs` y del lock: solo nombres de funciones y variables (`pinService`, `autoRefreshToken`). Ningún valor escrito. |
+| `.env`                         | Ignorado (`.gitignore`, línea 34) y no está en el repositorio.                                                                                                                                    |
+| `.env.example`                 | Existe y está versionado. **Sin verificar** que no tenga valores: el agente no tiene permiso para leer archivos `.env*`. VN: revísalo a ojo.                                                      |
+| Permisos de Android            | `app.json` declara solo `android.permission.VIBRATE` (alertas). Nada que quitar. Los permisos de red los suman los módulos de Expo.                                                               |
+
+Sin cambios de código en T2: no había nada que corregir.
