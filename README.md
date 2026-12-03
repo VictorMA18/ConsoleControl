@@ -2,7 +2,25 @@
 
 App móvil offline-first para controlar el alquiler de consolas en un ciber. Reemplaza el cuaderno con el que hoy se controlan los tiempos de juego, los cobros y el mantenimiento.
 
+**Versión 1.0.0 (MVP).** Qué trae en [`docs/release/CHANGELOG.md`](docs/release/CHANGELOG.md), qué falta en [`docs/release/pendientes-conocidos.md`](docs/release/pendientes-conocidos.md) y el estado por historia en [`docs/release/estado-mvp.md`](docs/release/estado-mvp.md).
+
 Antes de cambiar código lee [`AGENTS.md`](AGENTS.md). La documentación completa está en [`docs/`](docs/README.md).
+
+## Capturas
+
+APK 1.0.0 en un emulador Android de gama baja (720 × 1600), instalación limpia.
+
+|                                            Muro de consolas                                            |                                              Sesión en juego                                              |                                           Nueva sesión                                            |
+| :----------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: |
+| <img src="docs/img/01-muro.png" width="220" alt="Muro de consolas con todas las máquinas disponibles"> | <img src="docs/img/02-sesion-en-juego.png" width="220" alt="MAQ #1 en juego con el cronómetro corriendo"> | <img src="docs/img/03-nueva-sesion.png" width="220" alt="Diálogo para elegir mandos y modalidad"> |
+
+|                                            Cobro                                            |                                            Caja                                            |                                                      Resumen                                                      |
+| :-----------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/img/04-cobro.png" width="220" alt="Cobro en efectivo con el total a cobrar"> | <img src="docs/img/05-caja.png" width="220" alt="Caja con el total del turno y el arqueo"> | <img src="docs/img/06-resumen.png" width="220" alt="Resumen con el dinero del turno y el estado de las consolas"> |
+
+|                                           Salud                                           |                                       Catálogo de juegos                                        |                                 Sistema                                 |
+| :---------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------: |
+| <img src="docs/img/07-salud.png" width="220" alt="Salud de las máquinas y mantenimiento"> | <img src="docs/img/08-catalogo.png" width="220" alt="Catálogo: en qué consola está cada juego"> | <img src="docs/img/09-sistema.png" width="220" alt="Ajustes de la app"> |
 
 ## Requisitos
 

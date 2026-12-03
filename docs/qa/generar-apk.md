@@ -19,7 +19,16 @@
    pnpm dlx eas-cli build -p android --profile preview
    ```
 
-4. Instalar en un emulador o celular conectado:
+4. **Variables de Supabase.** El `.env` está en `.gitignore` y EAS no lo recibe: el APK sale con «Sin nube» (ERR-001). Antes de compilar, subirlas al entorno del perfil y comprobar los nombres:
+
+   ```bash
+   pnpm dlx eas-cli env:push preview --path .env
+   pnpm dlx eas-cli env:list preview
+   ```
+
+   Son `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` (clave pública protegida por RLS, ADR 0016).
+
+5. Instalar en un emulador o celular conectado:
 
    ```bash
    pnpm dlx eas-cli build:run -p android --latest

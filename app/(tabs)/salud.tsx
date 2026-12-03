@@ -8,7 +8,7 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { CONSOLE_HEALTH_LABELS } from '../../src/components/HealthControls';
@@ -85,92 +85,100 @@ export default function HealthScreen() {
       ) : error ? (
         <StateView kind="error" message="No se pudo leer el inventario." />
       ) : (
-        <ScrollView
+        // Lista virtualizada (T22, Fase 4): al abrir se montan solo las primeras tarjetas y el resto
+        // al desplazar. Antes se montaban las 15 de una vez, cada una con su pastilla de plataforma
+        // (dos SVG), cuatro íconos y una animación de diseño, y la pestaña tardaba en aparecer.
+        <FlatList
+          testID="salud-lista"
+          data={visible}
+          keyExtractor={(row) => row.console.id}
+          renderItem={({ item: row }) => (
+            <Animated.View layout={LinearTransition.duration(200)}>
+              <HealthRow
+                {...row}
+                onPress={once(() =>
+                  router.push({
+                    pathname: '/salud/[consoleId]',
+                    params: { consoleId: row.console.id },
+                  }),
+                )}
+              />
+            </Animated.View>
+          )}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerClassName="gap-4 p-4 pb-8"
-        >
-          {dueCount > 0 ? (
-            <Pressable
-              testID="alertas-mantenimiento"
-              accessibilityRole="button"
-              onPress={() => setFilter('alertas')}
-              className="flex-row items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3 active:opacity-80"
-            >
-              <Icon as={BellRing} size={20} className="text-warning-tone" />
-              <Text className="flex-1 text-sm font-bold text-warning-tone">
-                {dueCount === 1
-                  ? '1 mantenimiento preventivo pendiente'
-                  : `${dueCount} mantenimientos preventivos pendientes`}
-              </Text>
-              <Text className="text-sm font-semibold text-warning-tone">Ver</Text>
-            </Pressable>
-          ) : null}
+          contentContainerClassName="gap-3 p-4 pb-8"
+          ListHeaderComponent={
+            <View className="gap-4 pb-1">
+              {dueCount > 0 ? (
+                <Pressable
+                  testID="alertas-mantenimiento"
+                  accessibilityRole="button"
+                  onPress={() => setFilter('alertas')}
+                  className="flex-row items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3 active:opacity-80"
+                >
+                  <Icon as={BellRing} size={20} className="text-warning-tone" />
+                  <Text className="flex-1 text-sm font-bold text-warning-tone">
+                    {dueCount === 1
+                      ? '1 mantenimiento preventivo pendiente'
+                      : `${dueCount} mantenimientos preventivos pendientes`}
+                  </Text>
+                  <Text className="text-sm font-semibold text-warning-tone">Ver</Text>
+                </Pressable>
+              ) : null}
 
-          <View className="gap-3">
-            <SearchField
-              testID="buscar-salud"
-              accessibilityLabel="Buscar máquina en Salud"
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Buscar máquina, por ejemplo 3"
-            />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-2"
-            >
-              {FILTERS.map((option) => {
-                const active = option.value === filter;
-                return (
-                  <Pressable
-                    key={option.value}
-                    testID={`filtro-salud-${option.value}`}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setFilter(option.value)}
-                    className={cn(
-                      'h-10 justify-center rounded-full border px-4 active:opacity-80',
-                      active ? 'border-primary bg-primary' : 'border-border bg-card',
-                    )}
-                  >
-                    <Text
-                      className={cn(
-                        'text-sm font-bold',
-                        active ? 'text-primary-foreground' : 'text-foreground',
-                      )}
-                    >
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </View>
-
-          {visible.length === 0 ? (
+              <View className="gap-3">
+                <SearchField
+                  testID="buscar-salud"
+                  accessibilityLabel="Buscar máquina en Salud"
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder="Buscar máquina, por ejemplo 3"
+                />
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerClassName="gap-2"
+                >
+                  {FILTERS.map((option) => {
+                    const active = option.value === filter;
+                    return (
+                      <Pressable
+                        key={option.value}
+                        testID={`filtro-salud-${option.value}`}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        onPress={() => setFilter(option.value)}
+                        className={cn(
+                          'h-10 justify-center rounded-full border px-4 active:opacity-80',
+                          active ? 'border-primary bg-primary' : 'border-border bg-card',
+                        )}
+                      >
+                        <Text
+                          className={cn(
+                            'text-sm font-bold',
+                            active ? 'text-primary-foreground' : 'text-foreground',
+                          )}
+                        >
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            </View>
+          }
+          ListEmptyComponent={
             <StateView
               kind="empty"
               message={query ? `No hay ninguna máquina «${query}».` : 'Nada en este filtro.'}
             />
-          ) : (
-            <View className="gap-3">
-              {visible.map((row) => (
-                <Animated.View key={row.console.id} layout={LinearTransition.duration(200)}>
-                  <HealthRow
-                    {...row}
-                    onPress={once(() =>
-                      router.push({
-                        pathname: '/salud/[consoleId]',
-                        params: { consoleId: row.console.id },
-                      }),
-                    )}
-                  />
-                </Animated.View>
-              ))}
-            </View>
-          )}
-        </ScrollView>
+          }
+        />
       )}
     </View>
   );
