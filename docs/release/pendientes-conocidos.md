@@ -26,7 +26,7 @@ Las casillas de `docs/qa/checklist-sprint-2.md` y `checklist-sprint-3.md` fueron
 
 - APK final 1.0.0: build `8cd513bb`, instalado y confirmado por VN. Se borra de Expo el 16/12/2026; hay que descargarlo antes.
 - HU-004 se probó en Expo Go con la sesión de prueba, no en el APK.
-- La etiqueta de versión (`v1.0.0-mvp`) la crea VN al publicar el release (hoy en borrador).
+- La etiqueta de versión (`v1.0.0-mvp`) está creada (03/12/2026) y apunta a `main`.
 
 ## Proceso
 
