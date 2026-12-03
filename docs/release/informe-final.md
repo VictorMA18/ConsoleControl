@@ -33,15 +33,15 @@ Además del error, VN pidió dos grupos de ajustes durante la fase, ya integrado
 
 ## 3. Limpieza y hallazgos
 
-| Revisión                       | Resultado                                                                                                                                                                                                            |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `console.log`, `TODO`, `FIXME` | Ninguno en `src`, `app` ni `__tests__`.                                                                                                                                                                              |
-| Secretos en el código          | Ningún valor escrito; solo nombres de funciones y variables. No se copió ningún valor.                                                                                                                               |
-| `.env` / `.env.example`        | `.env` ignorado y fuera del repositorio. `.env.example` sin verificar (el agente no lee archivos `.env*`): VN debe revisarlo a ojo.                                                                                  |
-| Permisos de Android            | Solo `VIBRATE`. Nada que quitar.                                                                                                                                                                                     |
-| Datos de ejemplo               | El inventario se mantiene como el real del local (decisión de VN); T12 sumó 2 consolas por tipo con migración que conserva datos. El catálogo de juegos es de ejemplo y la interfaz ya no lo marca (decisión de VN). |
-| Actualización de datos         | Prueba permanente de migraciones en orden con datos del primer sprint.                                                                                                                                               |
-| Dependencias                   | 13 paquetes alineados con el SDK 58 (PR #70); `expo-doctor` pasó de 19/20 a 20/20.                                                                                                                                   |
+| Revisión                       | Resultado                                                                                                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `console.log`, `TODO`, `FIXME` | Ninguno en `src`, `app` ni `__tests__`.                                                                                                                                                                  |
+| Secretos en el código          | Ningún valor escrito; solo nombres de funciones y variables. No se copió ningún valor.                                                                                                                   |
+| `.env` / `.env.example`        | `.env` ignorado y fuera del repositorio. `.env.example` sin verificar (el agente no lee archivos `.env*`): VN debe revisarlo a ojo.                                                                      |
+| Permisos de Android            | Solo `VIBRATE`. Nada que quitar.                                                                                                                                                                         |
+| Datos de ejemplo               | El inventario se mantiene como el real del local (decisión de VN); T12 sumó 2 consolas por tipo con migración que conserva datos. El catálogo de juegos es el del local, confirmado por VN (03/12/2026). |
+| Actualización de datos         | Prueba permanente de migraciones en orden con datos del primer sprint.                                                                                                                                   |
+| Dependencias                   | 13 paquetes alineados con el SDK 58 (PR #70); `expo-doctor` pasó de 19/20 a 20/20.                                                                                                                       |
 
 ## 4. Puerta de calidad
 
@@ -70,7 +70,6 @@ VN marcó las listas de entrega y de pruebas, aprobó las decisiones abiertas y 
 
 | Qué                                                             | Para qué                         |
 | --------------------------------------------------------------- | -------------------------------- |
-| Cargar el inventario y el catálogo de juegos reales del local   | Hoy el catálogo es de ejemplo    |
 | Decidir la etiqueta `v1.0.0-mvp` y fusionar `develop` en `main` | El agente no etiqueta ni fusiona |
 | Descargar el APK antes del 16/12/2026                           | Vence en Expo                    |
 

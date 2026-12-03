@@ -1,6 +1,7 @@
 {
   "name": "consolecontrol-mobile",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "main": "expo-router/entry",
   "packageManager": "pnpm@12.15.0",

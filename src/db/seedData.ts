@@ -398,9 +398,8 @@ export const seedControllers: NewController[] = [
   },
 ];
 
-// DATOS DE EJEMPLO, REEMPLAZAR POR EL CATÁLOGO REAL (HU-016). No son el inventario de juegos del
-// local: solo sirven para probar el buscador. consoleIds son consolas de seedConsoles. Cada juego
-// está en todas las consolas de sus tipos.
+// Catálogo de juegos del local (HU-016), confirmado por VN. consoleIds son consolas de
+// seedConsoles. Cada juego está en todas las consolas de sus tipos.
 // Id de todas las consolas de los tipos dados, en el orden de seedConsoles.
 const ofTypes = (...types: ConsoleType[]): string[] =>
   seedConsoles.filter((c) => types.includes(c.consoleType)).map((c) => c.id as string);

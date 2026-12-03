@@ -18,7 +18,7 @@ Las casillas de `docs/qa/checklist-sprint-2.md` y `checklist-sprint-3.md` fueron
 
 ## Datos y configuración
 
-- El catálogo de juegos es de ejemplo (semilla en `src/db/seedData.ts`); la interfaz ya no lo marca. Falta cargar el catálogo real del local.
+- El inventario y el catálogo de juegos son los del local, confirmados por VN (semilla en `src/db/seedData.ts`).
 - `.env.example`: VN lo revisó y lo aprobó.
 - El respaldo en Supabase depende de las variables de entorno del dispositivo; sin ellas la app funciona sin respaldo.
 
