@@ -62,19 +62,17 @@ Generado con `eas build -p android --profile preview`, autorizado por VN.
 - **Build vigente:** `8cd513bb-590d-4996-a8f9-8e4894429ec0`, estado `FINISHED`, commit `9151f49`, `pe.thewolfs.consolecontrol` 1.0.0, SDK 58.
 - **Reemplazado:** `9bb9ce18` (sin variables de Supabase; no instalar).
 - **Vence:** el archivo se borra de Expo el 16/12/2026. Hay que descargarlo antes.
-- VN lo instaló y confirmó que funciona. Falta el [`checklist-entrega.md`](checklist-entrega.md), que completa VN.
+- VN lo instaló y confirmó que funciona. VN marcó el [`checklist-entrega.md`](checklist-entrega.md).
 
-## 6. Lo que se necesita de VN
+## 6. Lo que queda de VN
 
-| Qué                                                                             | Para qué                                                                             |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Probar en el local (07 al 10/12) y registrar errores en `errores-local.md`      | Cubrir HU-005 a HU-010, HU-012 y HU-014                                              |
-| Marcar [`checklist-entrega.md`](checklist-entrega.md)                           | Cerrar la entrega                                                                    |
-| Cargar el inventario y el catálogo de juegos reales del local                   | Hoy el catálogo es de ejemplo                                                        |
-| Revisar a ojo que `.env.example` no tenga valores                               | No se pudo verificar desde el agente                                                 |
-| Decidir la etiqueta `v1.0.0-mvp` y fusionar `develop` en `main`                 | El agente no etiqueta ni fusiona                                                     |
-| Descargar el APK antes del 16/12/2026                                           | Vence en Expo                                                                        |
-| Las decisiones abiertas de [`pendientes-conocidos.md`](pendientes-conocidos.md) | Criterio de «Conforme», horas con cambio de mando, MoSCoW de HU-006, HU-007 y HU-010 |
+VN marcó las listas de entrega y de pruebas, aprobó las decisiones abiertas y revisó `.env.example` (02/12/2026). Quedan solo estos puntos:
+
+| Qué                                                             | Para qué                         |
+| --------------------------------------------------------------- | -------------------------------- |
+| Cargar el inventario y el catálogo de juegos reales del local   | Hoy el catálogo es de ejemplo    |
+| Decidir la etiqueta `v1.0.0-mvp` y fusionar `develop` en `main` | El agente no etiqueta ni fusiona |
+| Descargar el APK antes del 16/12/2026                           | Vence en Expo                    |
 
 ## Jira, Figma y release
 

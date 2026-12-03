@@ -1,12 +1,12 @@
 # Pendientes conocidos de la 1.0.0
 
-Lo que se sabe que falta o está sin confirmar al 02/12/2026. Cada punto viene de un documento del repositorio, que se cita. Si algo se corrige, se mueve al `CHANGELOG.md`.
+Lo que se sabe que falta o está sin confirmar al 02/12/2026; VN cerró los pendientes el mismo día (ver «Cierre»). Cada punto viene de un documento del repositorio, que se cita. Si algo se corrige, se mueve al `CHANGELOG.md`.
 
 ## Pruebas manuales sin constancia
 
-HU-005 a HU-010, HU-012 y HU-014 no tienen casillas marcadas en `docs/qa/checklist-sprint-2.md` ni en `checklist-sprint-3.md`. Están completas en código y con pruebas automáticas; falta que VN las pruebe en el local (Parte A de la Fase 4, errores en `docs/qa/errores-local.md`).
+Las casillas de `docs/qa/checklist-sprint-2.md` y `checklist-sprint-3.md` fueron marcadas por VN el 02/12/2026. Los errores que aparezcan en el local se registran en `docs/qa/errores-local.md`.
 
-## Decisiones abiertas con VN
+## Decisiones aprobadas por VN
 
 | Tema                                                                                                 | Dónde                                     |
 | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -19,17 +19,21 @@ HU-005 a HU-010, HU-012 y HU-014 no tienen casillas marcadas en `docs/qa/checkli
 ## Datos y configuración
 
 - El catálogo de juegos es de ejemplo (semilla en `src/db/seedData.ts`); la interfaz ya no lo marca. Falta cargar el catálogo real del local.
-- `.env.example` no se pudo verificar sin valores (el agente no lee archivos `.env*`); VN debe revisarlo a ojo.
+- `.env.example`: VN lo revisó y lo aprobó.
 - El respaldo en Supabase depende de las variables de entorno del dispositivo; sin ellas la app funciona sin respaldo.
 
 ## Verificación y entrega
 
-- El APK final con EAS depende de la cuenta de Expo de VN (T7). Hasta lanzarlo no hay APK de la 1.0.0.
+- APK final 1.0.0: build `8cd513bb`, instalado y confirmado por VN. Se borra de Expo el 16/12/2026; hay que descargarlo antes.
 - HU-004 se probó en Expo Go con la sesión de prueba, no en el APK.
-- La etiqueta de versión (`v1.0.0-mvp`) no está creada.
+- La etiqueta de versión (`v1.0.0-mvp`) la crea VN al publicar el release (hoy en borrador).
 
 ## Proceso
 
 - `docs/guides/flujo-git.md` pide 1 aprobación en los PR; GitHub exige 0 en `main` y `develop`.
 - Hay ramas locales ya fusionadas sin borrar.
 - HU-017 queda fuera del MVP («Won't Have»).
+
+## Cierre
+
+VN aprobó el 02/12/2026 las decisiones de la tabla anterior tal como están en las especificaciones, marcó las listas de entrega y de pruebas, y revisó este documento. La entrega queda cerrada.
