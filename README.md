@@ -2,6 +2,8 @@
 
 App móvil offline-first para controlar el alquiler de consolas en un ciber. Reemplaza el cuaderno con el que hoy se controlan los tiempos de juego, los cobros y el mantenimiento.
 
+**Versión 1.0.0 (MVP).** Qué trae en [`docs/release/CHANGELOG.md`](docs/release/CHANGELOG.md), qué falta en [`docs/release/pendientes-conocidos.md`](docs/release/pendientes-conocidos.md) y el estado por historia en [`docs/release/estado-mvp.md`](docs/release/estado-mvp.md).
+
 Antes de cambiar código lee [`AGENTS.md`](AGENTS.md). La documentación completa está en [`docs/`](docs/README.md).
 
 ## Requisitos

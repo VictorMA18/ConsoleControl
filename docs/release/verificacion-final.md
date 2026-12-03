@@ -1,0 +1,37 @@
+# Verificación final de la 1.0.0
+
+| Campo  | Valor                                                                                                                 |
+| ------ | --------------------------------------------------------------------------------------------------------------------- |
+| Fecha  | 02/12/2026                                                                                                            |
+| Commit | `f1ca58e`, rama `docs/version-mvp` sobre `develop` en `ca4002b` (con el PR #70 de dependencias; solo suma documentos) |
+| Tarea  | T7 de la Fase 4                                                                                                       |
+| Árbol  | Árbol de trabajo del repositorio, no un checkout nuevo: la rama solo agrega documentos a `develop`                    |
+
+## Resultados
+
+| Comando           | Resultado                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `pnpm install`    | Pasa: `Already up to date`, `Done in 4ms using pnpm v12.15.0`, código de salida 0       |
+| `pnpm lint`       | Pasa, código de salida 0                                                                |
+| `pnpm typecheck`  | Pasa, código de salida 0, sin salida                                                    |
+| `pnpm test`       | Pasa: `Test Suites: 55 passed, 55 total`; `Tests: 5 todo, 358 passed, 363 total`; 5,4 s |
+| `npx expo-doctor` | **19 de 20 comprobaciones pasan; 1 falla** (versiones de paquetes, abajo)               |
+
+`pnpm test` solo muestra el `ExperimentalWarning` de SQLite de Node, sin avisos de rutas ni de `act()` (T24).
+
+## Dependencias (PR #70)
+
+La primera corrida de `expo-doctor` (02/12/2026, sobre `31032f3`) dio 19/20: 13 paquetes por debajo de lo que pide el SDK 58. Se corrigieron en el PR #70 (`fix/dependencias-sdk-58`, fusionado en `ca4002b`) y la corrida de arriba ya da 20/20.
+
+## APK con EAS
+
+| Campo         | Valor                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado        | **Generado** (`FINISHED`), 02/12/2026                                                                                                                    |
+| Comando       | `eas build -p android --profile preview` (autorizado por VN)                                                                                             |
+| Build         | [`9bb9ce18-7528-4cdd-bcf5-6a06bdb45313`](https://expo.dev/accounts/victornma/projects/consolecontrol-mobile/builds/9bb9ce18-7528-4cdd-bcf5-6a06bdb45313) |
+| Commit        | `f1ca58e`                                                                                                                                                |
+| Identificador | `pe.thewolfs.consolecontrol`, versión 1.0.0, SDK 58, distribución interna                                                                                |
+| Vence         | El archivo se borra de Expo el 16/12/2026; hay que descargarlo antes                                                                                     |
+
+El APK **no se probó** en un celular: eso es la primera casilla de [`checklist-entrega.md`](checklist-entrega.md). Es el primer APK con `expo-sqlite` 58.0.18 y las demás dependencias nuevas; Jest no cubre el SQLite nativo. Instalación en [`docs/qa/generar-apk.md`](../qa/generar-apk.md). No hay keystore ni credenciales en el repositorio; EAS las administra.
