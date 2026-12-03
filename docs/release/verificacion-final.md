@@ -38,4 +38,4 @@ La primera corrida de `expo-doctor` (02/12/2026, sobre `31032f3`) dio 19/20: 13 
 
 Variables del entorno `preview` de EAS, comprobadas por nombre con `eas env:list preview` antes del build vigente: `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 
-El APK vigente **no se probó** en un celular: eso es la primera casilla de [`checklist-entrega.md`](checklist-entrega.md). Es el primer APK con `expo-sqlite` 58.0.18 y las demás dependencias nuevas; Jest no cubre el SQLite nativo. Instalación en [`docs/qa/generar-apk.md`](../qa/generar-apk.md). No hay keystore ni credenciales en el repositorio; EAS las administra.
+**Prueba de VN (02/12/2026):** instaló el APK vigente `8cd513bb` y confirmó que por ahora todo funciona correctamente. No detalló casilla por casilla: [`checklist-entrega.md`](checklist-entrega.md) sigue sin marcar y la completa VN. Es el primer APK con `expo-sqlite` 58.0.18 y las demás dependencias nuevas. Instalación en [`docs/qa/generar-apk.md`](../qa/generar-apk.md). No hay keystore ni credenciales en el repositorio; EAS las administra.

@@ -15,4 +15,4 @@ Una ficha por error. Orden por severidad; cada error se corrige en su rama `fix/
 - **Evidencia:** observación de VN (02/12/2026).
 - **Causa:** `getRemoteStore()` (`src/sync/remote.ts`) devuelve `null` sin `EXPO_PUBLIC_SUPABASE_URL` ni `EXPO_PUBLIC_SUPABASE_ANON_KEY`. El `.env` está en `.gitignore`, así que EAS compiló sin ellas, y el indicador evalúa «sin configurar» antes que «pendiente» (`src/stores/syncStore.ts`).
 - **Corrección:** sin cambios de código. Variables subidas al entorno `preview` de EAS y APK nuevo (`8cd513bb`). Pasos en `docs/qa/generar-apk.md`.
-- **Estado:** corregido, falta que VN lo confirme en el celular con el APK `8cd513bb`.
+- **Estado:** corregido. VN confirmó el 02/12/2026 con el APK `8cd513bb` que por ahora todo funciona correctamente.
