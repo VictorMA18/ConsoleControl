@@ -1,11 +1,11 @@
 # Verificación final de la 1.0.0
 
-| Campo  | Valor                                                                                                       |
-| ------ | ----------------------------------------------------------------------------------------------------------- |
-| Fecha  | 02/12/2026                                                                                                  |
-| Commit | `8d70691`, rama `docs/version-mvp` (`develop` en `31032f3` más los documentos de T6; sin cambios de código) |
-| Tarea  | T7 de la Fase 4                                                                                             |
-| Árbol  | Árbol de trabajo del repositorio, no un checkout nuevo: la rama solo agrega documentos a `develop`          |
+| Campo  | Valor                                                                                                                 |
+| ------ | --------------------------------------------------------------------------------------------------------------------- |
+| Fecha  | 02/12/2026                                                                                                            |
+| Commit | `f1ca58e`, rama `docs/version-mvp` sobre `develop` en `ca4002b` (con el PR #70 de dependencias; solo suma documentos) |
+| Tarea  | T7 de la Fase 4                                                                                                       |
+| Árbol  | Árbol de trabajo del repositorio, no un checkout nuevo: la rama solo agrega documentos a `develop`                    |
 
 ## Resultados
 
@@ -19,28 +19,19 @@
 
 `pnpm test` solo muestra el `ExperimentalWarning` de SQLite de Node, sin avisos de rutas ni de `act()` (T24).
 
-## Lo que falla: `expo-doctor`
+## Dependencias (PR #70)
 
-Comprobación «Check that packages match versions required by installed Expo SDK»: 13 paquetes por debajo de la versión que pide el SDK 58.
-
-| Paquete                          | Esperado | Instalado |
-| -------------------------------- | -------- | --------- |
-| `expo`                           | ~58.1.1  | 58.0.17   |
-| `react-native-safe-area-context` | ~5.11.1  | 5.10.1    |
-| `expo-constants`                 | ~58.0.16 | 58.0.13   |
-| `expo-crypto`                    | ~58.0.9  | 58.0.7    |
-| `expo-linking`                   | ~58.0.17 | 58.0.14   |
-| `expo-network`                   | ~58.0.6  | 58.0.5    |
-| `expo-router`                    | ~58.0.34 | 58.0.25   |
-| `expo-splash-screen`             | ~58.0.15 | 58.0.14   |
-| `expo-sqlite`                    | ~58.0.18 | 58.0.13   |
-| `expo-status-bar`                | ~58.0.5  | 58.0.4    |
-| `react-native`                   | 0.88.1   | 0.88.0    |
-| `react-native-screens`           | ~4.30.1  | 4.30.0    |
-| `jest-expo`                      | ~58.0.16 | 58.0.12   |
-
-Son diferencias menores y de parche. No se corrigen en este PR (regla de la Fase 4: «Si algo falla, no lo arregles en el mismo PR»). Actualizar dependencias toca el APK y la base de datos (`expo-sqlite`): si VN lo quiere, va en una rama `fix/` aparte, con `npx expo install --check` y una pasada completa de pruebas, y obliga a generar otro APK.
+La primera corrida de `expo-doctor` (02/12/2026, sobre `31032f3`) dio 19/20: 13 paquetes por debajo de lo que pide el SDK 58. Se corrigieron en el PR #70 (`fix/dependencias-sdk-58`, fusionado en `ca4002b`) y la corrida de arriba ya da 20/20.
 
 ## APK con EAS
 
-**No generado.** Comando: `eas build -p android --profile preview` (`eas.json`: perfil `preview`, `buildType: apk`, distribución interna). La sesión de EAS está iniciada con la cuenta de VN, pero lanzar el build sube el código a los servidores de Expo y consume cuota, así que espera la autorización de VN. Los pasos para instalarlo están en [`docs/qa/generar-apk.md`](../qa/generar-apk.md). No hay keystore ni credenciales en el repositorio; EAS las administra.
+| Campo         | Valor                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado        | **Generado** (`FINISHED`), 02/12/2026                                                                                                                    |
+| Comando       | `eas build -p android --profile preview` (autorizado por VN)                                                                                             |
+| Build         | [`9bb9ce18-7528-4cdd-bcf5-6a06bdb45313`](https://expo.dev/accounts/victornma/projects/consolecontrol-mobile/builds/9bb9ce18-7528-4cdd-bcf5-6a06bdb45313) |
+| Commit        | `f1ca58e`                                                                                                                                                |
+| Identificador | `pe.thewolfs.consolecontrol`, versión 1.0.0, SDK 58, distribución interna                                                                                |
+| Vence         | El archivo se borra de Expo el 16/12/2026; hay que descargarlo antes                                                                                     |
+
+El APK **no se probó** en un celular: eso es la primera casilla de [`checklist-entrega.md`](checklist-entrega.md). Es el primer APK con `expo-sqlite` 58.0.18 y las demás dependencias nuevas; Jest no cubre el SQLite nativo. Instalación en [`docs/qa/generar-apk.md`](../qa/generar-apk.md). No hay keystore ni credenciales en el repositorio; EAS las administra.
