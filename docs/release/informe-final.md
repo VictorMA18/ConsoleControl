@@ -75,3 +75,14 @@ Generado con `eas build -p android --profile preview`, autorizado por VN.
 | Decidir la etiqueta `v1.0.0-mvp` y fusionar `develop` en `main`                 | El agente no etiqueta ni fusiona                                                     |
 | Descargar el APK antes del 16/12/2026                                           | Vence en Expo                                                                        |
 | Las decisiones abiertas de [`pendientes-conocidos.md`](pendientes-conocidos.md) | Criterio de «Conforme», horas con cambio de mando, MoSCoW de HU-006, HU-007 y HU-010 |
+
+## Jira, Figma y release
+
+| Qué                | Estado                                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Jira (proyecto TW) | Historias HU-005 a HU-016 creadas (TW-149 a TW-160) y tareas de la Fase 4 (TW-161 a TW-172, más el error ERR-001 como TW-170), todas en «Listo». TW-173 (PR a `main`) sigue en «Por hacer». No se tocó ninguna tarea anterior. |
+| Figma              | Página nueva «Fase 4 · MVP 1.0.0» con 9 pantallas editables de 360 × 800. La página «Prototipo Sprint 1» no se modificó.                                                                                                       |
+| Release en GitHub  | `v1.0.0-mvp` en **borrador**, apuntando a `develop`, con las notas del CHANGELOG y el APK adjunto. La etiqueta no existe hasta que VN lo publique.                                                                             |
+| Packages en GitHub | Nada que publicar (es una app móvil, no una librería).                                                                                                                                                                         |
+
+Antes de publicar el release: el APK lleva las variables de Supabase y el acceso es anónimo ([ADR 0016](../adr/)), así que un release público las expone. VN debe decidir si lo publica con el APK adjunto o solo con las notas y la ruta de descarga de Expo.
