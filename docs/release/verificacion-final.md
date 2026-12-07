@@ -39,3 +39,18 @@ La primera corrida de `expo-doctor` (02/12/2026, sobre `31032f3`) dio 19/20: 13 
 Variables del entorno `preview` de EAS, comprobadas por nombre con `eas env:list preview` antes del build vigente: `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 
 **Prueba de VN (02/12/2026):** instaló el APK vigente `8cd513bb` y confirmó que por ahora todo funciona correctamente. No detalló casilla por casilla: [`checklist-entrega.md`](checklist-entrega.md) sigue sin marcar y la completa VN. Es el primer APK con `expo-sqlite` 58.0.18 y las demás dependencias nuevas. Instalación en [`docs/qa/generar-apk.md`](../qa/generar-apk.md). No hay keystore ni credenciales en el repositorio; EAS las administra.
+
+## Actualización del 06/12/2026
+
+Después de la verificación del 02/12 se reforzaron las pruebas de la pantalla de cobro, el formulario de pago, el aviso de mantenimiento y el selector de salud, y se corrigieron las dependencias vulnerables con `overrides` de `cross-spawn`, `node-forge` y `ws` en `pnpm-workspace.yaml`.
+
+| Comando           | Resultado                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `pnpm lint`       | Pasa, código de salida 0                                                                |
+| `pnpm typecheck`  | Pasa, código de salida 0                                                                |
+| `pnpm test`       | Pasa: `Test Suites: 58 passed, 58 total`; `Tests: 5 todo, 385 passed, 390 total`; 5,6 s |
+| Cobertura (Jest)  | 86,52 % de líneas, 86,75 % de sentencias, 75,64 % de ramas y 83,83 % de funciones       |
+| `npx expo-doctor` | `20/20 checks passed. No issues detected!`                                              |
+| `pnpm audit`      | 7 vulnerabilidades moderadas, 0 altas o críticas (antes: 34, con 1 crítica y 12 altas)  |
+
+Las 7 moderadas restantes vienen de herramientas de desarrollo y se atenderán al actualizar Expo.

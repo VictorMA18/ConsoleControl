@@ -35,7 +35,7 @@ Todo lo de esta página se comprobó en el repositorio. Lo que no se pudo compro
 
 **Must Have (HU-001 a HU-008).** Las ocho están en `develop` con pruebas automáticas. HU-001 a HU-004 tienen además la prueba manual aprobada (18/11). HU-005 a HU-008 **no tienen checklist manual registrado**: es lo que VN debe cubrir en el local.
 
-**Total.** 16 historias, 75 puntos, todas en `develop`. Ninguna ausente ni parcial en el código.
+**Total.** 16 historias, 74 puntos, todas en `develop`. Ninguna ausente ni parcial en el código.
 
 ## Pull requests abiertos hacia `develop`
 

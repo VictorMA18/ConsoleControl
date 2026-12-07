@@ -4,12 +4,20 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import SettlementScreen from '../../app/cobro/[sessionId]';
 import type { Controller } from '../../src/db/schema';
 import { listSessionControllers, replaceController } from '../../src/services/controllerService';
-import { type ActiveSession, getSessionDetail } from '../../src/services/sessionService';
+import { registerPayment } from '../../src/services/paymentService';
+import {
+  type ActiveSession,
+  endSessionForPayment,
+  extendSession,
+  getSessionDetail,
+} from '../../src/services/sessionService';
 
+// Prefixed with "mock" so jest allows the factory to reference it.
+const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ sessionId: 'session-1' }),
-  useRouter: () => ({ back: jest.fn() }),
+  useRouter: () => ({ back: mockBack }),
 }));
 jest.mock('../../src/services/sessionService', () => ({
   getSessionDetail: jest.fn(),
@@ -85,6 +93,10 @@ beforeEach(() => {
   jest.mocked(getSessionDetail).mockResolvedValue(session);
   jest.mocked(listSessionControllers).mockResolvedValue({ inUse: [lent], available: [free] });
   jest.mocked(replaceController).mockReset().mockResolvedValue({ ok: true });
+  jest.mocked(endSessionForPayment).mockReset();
+  jest.mocked(extendSession).mockReset();
+  jest.mocked(registerPayment).mockReset();
+  mockBack.mockClear();
 });
 
 afterEach(() => client.clear());
@@ -160,5 +172,123 @@ describe('controller replacement on the session screen (HU-015)', () => {
 
     await screen.findAllByText('Por cobrar');
     expect(screen.queryByTestId('cambiar-mando-c1')).toBeNull();
+  });
+});
+
+describe('settlement flow on the session screen (HU-005, HU-006, HU-009)', () => {
+  const payable = { ...session, status: 'por_cobrar' as const, endedAt: NOW };
+
+  it('finishes the session only after confirming', async () => {
+    jest.mocked(endSessionForPayment).mockResolvedValue({ ok: true, session: payable });
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByTestId('finalizar-sesion', {}, { timeout: 4000 }));
+    expect(endSessionForPayment).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('confirmar'));
+
+    await waitFor(() => expect(endSessionForPayment).toHaveBeenCalledWith('session-1'));
+  });
+
+  it('shows why finishing was rejected', async () => {
+    jest.mocked(endSessionForPayment).mockResolvedValue({
+      ok: false,
+      reason: 'sesion_no_activa',
+      message: 'La sesión ya no está activa',
+    } as never);
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByTestId('finalizar-sesion', {}, { timeout: 4000 }));
+    await fireEvent.press(screen.getByTestId('confirmar'));
+
+    expect(await screen.findByText('La sesión ya no está activa')).toBeTruthy();
+  });
+
+  it('extends the time of a fixed session', async () => {
+    jest.mocked(extendSession).mockResolvedValue({ ok: true } as never);
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByTestId('extender-30', {}, { timeout: 4000 }));
+
+    await waitFor(() => expect(extendSession).toHaveBeenCalledWith('session-1', 30));
+  });
+
+  it('shows why an extension was rejected', async () => {
+    jest.mocked(extendSession).mockResolvedValue({
+      ok: false,
+      reason: 'no_extensible',
+      message: 'No se puede extender esta sesión',
+    } as never);
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByTestId('extender-30', {}, { timeout: 4000 }));
+
+    expect(await screen.findByText('No se puede extender esta sesión')).toBeTruthy();
+  });
+
+  it('charges a finished session in cash and goes back', async () => {
+    jest.mocked(getSessionDetail).mockResolvedValue(payable);
+    jest.mocked(registerPayment).mockResolvedValue({ ok: true } as never);
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByTestId('metodo-efectivo', {}, { timeout: 4000 }));
+    await fireEvent.press(screen.getByTestId('cobrar-y-liberar'));
+
+    await waitFor(() => expect(registerPayment).toHaveBeenCalled());
+    expect(jest.mocked(registerPayment).mock.calls[0]?.[0]).toEqual({
+      sessionId: 'session-1',
+      payments: [{ method: 'efectivo', amountCents: 1000 }],
+    });
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+  });
+
+  it('keeps the screen and shows the reason when the payment is rejected', async () => {
+    jest.mocked(getSessionDetail).mockResolvedValue(payable);
+    jest.mocked(registerPayment).mockResolvedValue({
+      ok: false,
+      reason: 'sesion_no_por_cobrar',
+      message: 'La sesión no está por cobrar',
+    } as never);
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByTestId('metodo-yape', {}, { timeout: 4000 }));
+    await fireEvent.press(screen.getByTestId('cobrar-y-liberar'));
+
+    expect(await screen.findByText('La sesión no está por cobrar')).toBeTruthy();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  it('says a paid session is already charged', async () => {
+    jest
+      .mocked(getSessionDetail)
+      .mockResolvedValue({ ...session, status: 'cobrada', endedAt: NOW });
+    await renderScreen();
+
+    expect(
+      await screen.findByText('Esta sesión ya está cobrada.', {}, { timeout: 4000 }),
+    ).toBeTruthy();
+  });
+
+  it('says so when the session does not exist', async () => {
+    jest.mocked(getSessionDetail).mockResolvedValue(undefined as never);
+    await renderScreen();
+
+    expect(await screen.findByText('La sesión no existe.', {}, { timeout: 4000 })).toBeTruthy();
+  });
+
+  it('goes back from the header', async () => {
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByLabelText('Volver', {}, { timeout: 4000 }));
+
+    expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('does not finish the session when the confirmation is cancelled', async () => {
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByTestId('finalizar-sesion', {}, { timeout: 4000 }));
+    await fireEvent.press(screen.getByText('Cancelar'));
+
+    expect(endSessionForPayment).not.toHaveBeenCalled();
   });
 });

@@ -12,7 +12,7 @@ Los seis puntos siguen el formato pedido en las instrucciones de la Fase 4 (secc
 
 ## 1. Estado de las historias
 
-Las 16 historias del MVP (HU-001 a HU-016, 75 puntos) están en `develop`. Ninguna está ausente ni parcial en el código. HU-017 es «Won't Have» y queda fuera.
+Las 16 historias del MVP (HU-001 a HU-016, 74 puntos) están en `develop`. Ninguna está ausente ni parcial en el código. HU-017 es «Won't Have» y queda fuera.
 
 | Grupo                  | Historias       | En `develop` | Pruebas automáticas | Prueba manual registrada                            |
 | ---------------------- | --------------- | ------------ | ------------------- | --------------------------------------------------- |
