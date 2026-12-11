@@ -26,18 +26,27 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-// Reloj compartido (useNow): con temporizadores reales avisa cada segundo, y si una prueba tarda
-// más de eso el aviso llega fuera de act() y React lo reporta en la salida. Se usa el reloj real,
-// pero cada aviso a un componente se envuelve en act(). clockStore no cambia (useNow.test.ts).
+// Actualizaciones que llegan solas con temporizadores reales: el reloj compartido (useNow, cada
+// segundo) y los avisos de React Query. Si una prueba tarda (en CI, más de un segundo), llegan
+// fuera de act() y React lo reporta. Se envuelven en act() solo cuando el entorno de act está
+// activo: mientras waitFor/findBy esperan, Testing Library lo desactiva y act() se quejaría.
+// La regresión está en __tests__/jest/actWarnings.test.tsx.
+const actIfEnabled = (fn) =>
+  globalThis.IS_REACT_ACT_ENVIRONMENT ? jest.requireActual('react').act(fn) : fn();
+
 jest.mock('./src/hooks/useNow', () => {
   const actual = jest.requireActual('./src/hooks/useNow');
-  const { act, useSyncExternalStore } = jest.requireActual('react');
-  const subscribe = (listener) => actual.clockStore.subscribe(() => act(() => listener()));
+  const { useSyncExternalStore } = jest.requireActual('react');
+  const subscribe = (listener) => actual.clockStore.subscribe(() => actIfEnabled(listener));
   return {
     ...actual,
     useNow: () => useSyncExternalStore(subscribe, actual.clockStore.getSnapshot),
   };
 });
+
+jest
+  .requireActual('@tanstack/react-query')
+  .notifyManager.setNotifyFunction((fn) => actIfEnabled(fn));
 
 // Teclado: el mock oficial cambia KeyboardAwareScrollView por un ScrollView normal.
 jest.mock('react-native-keyboard-controller', () =>
