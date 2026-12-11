@@ -26,6 +26,19 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+// Reloj compartido (useNow): con temporizadores reales avisa cada segundo, y si una prueba tarda
+// más de eso el aviso llega fuera de act() y React lo reporta en la salida. Se usa el reloj real,
+// pero cada aviso a un componente se envuelve en act(). clockStore no cambia (useNow.test.ts).
+jest.mock('./src/hooks/useNow', () => {
+  const actual = jest.requireActual('./src/hooks/useNow');
+  const { act, useSyncExternalStore } = jest.requireActual('react');
+  const subscribe = (listener) => actual.clockStore.subscribe(() => act(() => listener()));
+  return {
+    ...actual,
+    useNow: () => useSyncExternalStore(subscribe, actual.clockStore.getSnapshot),
+  };
+});
+
 // Teclado: el mock oficial cambia KeyboardAwareScrollView por un ScrollView normal.
 jest.mock('react-native-keyboard-controller', () =>
   jest.requireActual('react-native-keyboard-controller/jest'),

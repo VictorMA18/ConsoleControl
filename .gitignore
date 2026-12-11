@@ -51,3 +51,6 @@ yarn-error.*
 
 # CodeGraph (índice local)
 .codegraph/
+
+# Informe de cobertura de Jest
+coverage/

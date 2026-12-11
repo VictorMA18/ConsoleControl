@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { PaymentForm } from '../../src/components/PaymentForm';
 
@@ -109,6 +109,8 @@ describe('PaymentForm (HU-006, RN-04)', () => {
     await fireEvent.press(screen.getByTestId('cobrar-y-liberar'));
 
     expect(onSubmit).not.toHaveBeenCalled();
+    // The customer picker loads customers and settings; let it finish inside the test.
+    await waitFor(() => expect(client.isFetching()).toBe(0));
   });
 
   it('shows the change calculator for cash payments', async () => {

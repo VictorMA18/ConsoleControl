@@ -8,7 +8,8 @@ export const sessionDetailQueryKey = (id: string) => ['sessions', 'detail', id] 
 export function useSessionDetail(id: string | undefined) {
   return useQuery({
     queryKey: sessionDetailQueryKey(id ?? ''),
-    queryFn: () => getSessionDetail(id as string),
+    // React Query no admite `undefined`: una sesión que no existe se devuelve como `null`.
+    queryFn: async () => (await getSessionDetail(id as string)) ?? null,
     enabled: Boolean(id),
   });
 }
